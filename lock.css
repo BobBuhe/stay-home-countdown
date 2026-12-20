@@ -1,0 +1,209 @@
+.page {
+    padding-block: clamp(18px, 4svh, 52px);
+}
+.lock-trigger, .lock button {
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    background: none;
+    touch-action: manipulation;
+    user-select: none;
+}
+.lock-trigger:not([hidden]) {
+    display: block;
+    margin: clamp(18px, 3svh, 36px) auto 0;
+    width: min(84vw, clamp(204px, 34svh, 340px));
+    aspect-ratio: 3 / 2;
+    outline: none;
+}
+.lock-item {
+    display: block;
+    position: relative;
+    height: 100%;
+    background: url(assets/lock/panel.webp) center / cover no-repeat;
+    mask-image: radial-gradient(ellipse 50% 73%, black 38%, transparent 100%),
+                linear-gradient(transparent, black 12% 86%, transparent);
+    mask-composite: intersect;
+    transition: filter .2s, transform .2s;
+}
+.lock-item::after {
+    content: "";
+    position: absolute;
+    inset: 22% 37% auto;
+    height: 1.6%;
+    background: repeating-linear-gradient(to right,#ff7150 0 10%, transparent 10% 18%);
+    filter: drop-shadow(0 0 2px red);
+}
+.lock-trigger:is(:hover, :focus-visible) .lock-item {
+    transform: scale(1.06);
+    filter: brightness(1.42);
+}
+@media (max-height: 680px) {
+    .title { width: clamp(152px, 30svh, 220px); margin-bottom: 5svh; }
+    .page { padding-block: 12px; }
+}
+@media (max-height: 470px) and (orientation: landscape) {
+    .title { width: 23svh; margin-bottom: 3svh; }
+    .timer { --digit-width: min(7vw, 11svh); }
+    .label { font-size: 10px; margin-top: 6px; }
+    .lock-trigger:not([hidden]) { margin-top: 4svh; }
+    .lock-trigger:not([hidden]) { width: 40svh; }
+}
+
+body:has(.lock[open]) { overflow: hidden; }
+.lock::backdrop { background: black; }
+.lock {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: black;
+    color: #f3edda;
+}
+.lock[open] { display: grid; place-items: center; }
+
+/* Artwork is 1536 × 1024. The central 570 px contain the whole interactive device. */
+.lock-panel {
+    position: relative;
+    width: min(84vw, 49svh, 570px);
+    aspect-ratio: 570 / 1024;
+    container-type: inline-size;
+    isolation: isolate;
+}
+.lock-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 50%;
+    transform: translateX(-50%);
+    width: min(100vw, 269.474%);
+    pointer-events: none;
+    background: url(assets/lock/panel.webp) center / auto 100% no-repeat;
+    mask-image: linear-gradient(90deg, transparent, black min(20%, 8vw) calc(100% - min(20%, 8vw)), transparent),
+                linear-gradient(transparent, black 4% 96%, transparent);
+    mask-composite: intersect;
+    z-index: -1;
+}
+.lock-screen {
+    position: absolute;
+    inset: 14.5% 8.3% auto 9%;
+    height: 16.7%;
+    display: grid;
+    align-content: center;
+    gap: 2.5cqw;
+    padding-inline: 5%;
+    color: #ff8875;
+    text-align: center;
+    text-shadow: 0 0 10px #fe2711;
+    font: bold 4.2cqw/1.15 'Courier New', monospace;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    background: radial-gradient(ellipse, #b925142e, transparent 78%);
+}
+.lock-digits {
+    --dot-size: max(1.5px, .54cqw);
+    display: flex;
+    justify-content: space-between;
+    filter: drop-shadow(0 0 5px #f22a0b99);
+}
+.lock-digits .digit { width: 12%; }
+.lock-digits .segment.is-on {
+    background: #ff5b40;
+    box-shadow: inset 0 0 2px #ffae83;
+}
+.lock-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(#0002 0 1px, transparent 1px 3px);
+}
+.lock[data-state="error"] .lock-screen {
+    background: radial-gradient(ellipse, #9b120c73, transparent 80%);
+    color: #ff6853;
+    font-size: 15cqw;
+    letter-spacing: .12em;
+    text-indent: .12em;
+    text-shadow: 0 0 1cqw #f32, 0 0 4cqw #d41708;
+}
+.lock[data-state="error"] .lock-digits { display: none; }
+.lock[data-state="open"] .lock-screen {
+    filter: hue-rotate(124deg) brightness(1.4);
+}
+.lock[data-state="open"] .lock-panel::after {
+    content: "";
+    position: absolute;
+    left: 64%;
+    top: 4.2%;
+    width: 13.2%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(#eeffd7, #5effa6 23%, #03a252 43%, #022314 65%);
+    box-shadow: 0 0 6cqw #06ff7e80;
+}
+
+.lock-keys:not([hidden]) {
+    position: absolute;
+    inset: 34.4% 10.7% 17.4% 12%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 3.25% 5%;
+}
+.lock-keys button {
+    position: relative;
+    color: transparent;
+    font-size: 0;
+    border-radius: 2cqw;
+}
+.lock-keys button::before {
+    content: "";
+    position: absolute;
+    inset: -6% -7%;
+}
+.lock-keys button:focus-visible {
+    outline: 2px solid #ffe6aa;
+    outline-offset: 2px;
+}
+@media (hover: hover) {
+    .lock-keys button:enabled:hover {
+        background: #ffdc8838;
+        box-shadow: inset 0 0 0 2px #ffe7b0, 0 0 3cqw #ffe08a80;
+    }
+}
+.lock-keys button:disabled {
+    cursor: not-allowed;
+    background: #0007;
+}
+.lock-keys button:enabled:is(:active, .pressed) {
+    background: #0e090547;
+    box-shadow: inset 0 1.6cqw 2cqw #0009, 0 0 0 1px #ffcf83;
+}
+.lock-secret {
+    position: absolute;
+    top: 58%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(126%, 93vw);
+    padding: 5cqw 3cqw;
+    background: linear-gradient(105deg, #0d1416f7, #040608f7);
+    border: 3px double #938f7c;
+    box-shadow: 0 6px 26px black, inset 0 0 12px #000;
+    font: 6.7cqw/1.4 Georgia, serif;
+    text-shadow: 1px 2px 2px black;
+    text-align: center;
+}
+.lock-secret p { margin: 0; }
+
+@media (max-aspect-ratio: 1/1) {
+    .lock-panel { width: min(84vw, 45svh, 570px); }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+    .lock-panel { width: 54svh; }
+    .lock-screen { font-size: 5.7cqw; }
+    .lock-secret { font-size: 9cqw; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .lock-item { transition: none; }
+}
