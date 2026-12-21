@@ -24,6 +24,10 @@ const stayHomePuzzles = (() => {
     const timeShadow = document.querySelector('.puzzle-time-shadow');
     const seconds = document.querySelector('#seconds');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    for (const area of [document.querySelector('.timer'), document.querySelector('.title'), document.querySelector('.lock-anchor')]) {
+        area.addEventListener('contextmenu', event => event.preventDefault());
+        area.addEventListener('selectstart', event => event.preventDefault());
+    }
     revealSound.volume = 0.75;
     typewriter.volume = 0.6;
     let progress = 0;

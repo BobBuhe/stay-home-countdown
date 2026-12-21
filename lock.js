@@ -8,13 +8,20 @@
     const codeLength = 6;
     const lockoutMs = 60_000;
     const storageKey = 'stayHome.lock.until';
+    const visitorKey = 'stayHome.counter.visitor.v1';
+    const counterEndpoint = 'https://stay-home-puzzle-public-api.zhmxnl.chatgpt.site/api/attempt';
+    const hosted = ['xn--i1agfkfim6d.xn--p1ai', 'www.xn--i1agfkfim6d.xn--p1ai', 'bobbuhe.github.io'].includes(location.hostname);
     const trigger = document.querySelector('.lock-trigger');
     const dialog = document.querySelector('.lock');
     const keys = dialog.querySelector('.lock-keys');
     const secret = dialog.querySelector('.lock-secret');
+    const counter = secret.querySelector('.secret-counter');
     const digits = dialog.querySelector('.lock-digits');
     const status = dialog.querySelector('#lock-status');
     const readout = dialog.querySelector('#lock-readout');
+    const endingSound = document.querySelector('#ending-sound');
+    endingSound.volume = 0.8;
+    let endingTimer;
     const sounds = new Map();
     for (const name of ['cursor', 'cancel', 'confirm', 'error']) {
         const clips = Array.from({length: name === 'cursor' ? 3 : 1}, () => {
@@ -34,6 +41,7 @@
     let entry = '';
     let unlocked = false;
     let checking = false;
+    let connectionError = false;
     let blockedUntil = 0;
     try {
         blockedUntil = Number(sessionStorage.getItem(storageKey)) || 0;
@@ -52,6 +60,20 @@
         }
     }
 
+    function stopEnding() {
+        clearTimeout(endingTimer);
+        endingSound.pause();
+        endingSound.currentTime = 0;
+    }
+
+    function playEnding() {
+        stopEnding();
+        const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 850;
+        endingTimer = window.setTimeout(() => {
+            if (dialog.open && unlocked && !document.hidden) endingSound.play().catch(() => {});
+        }, delay);
+    }
+
     function play(name) {
         if (document.hidden) return;
         const sound = sounds.get(name);
@@ -65,7 +87,7 @@
     function render() {
         const blocked = Date.now() < blockedUntil;
         dialog.dataset.state = unlocked ? 'open' : blocked ? 'error' : 'input';
-        status.textContent = unlocked ? 'Открыто' : blocked ? 'ERROR' : checking ? '...' : 'Введите код';
+        status.textContent = unlocked ? 'Открыто' : blocked ? 'ERROR' : checking ? '...' : connectionError ? 'Нет связи' : 'Введите код';
         digits.replaceChildren(...Array.from(entry.padEnd(codeLength, '-'), createDigit));
         readout.textContent = unlocked ? 'Код принят' : entry.split('').join(' ');
         for (const button of buttons.values()) button.disabled = blocked || unlocked || checking;
@@ -80,6 +102,7 @@
         if (!checking) {
             entry = '';
             unlocked = false;
+            connectionError = false;
         }
         render();
     }
@@ -102,8 +125,46 @@
         return JSON.parse(new TextDecoder().decode(plaintext));
     }
 
+    let visitorId;
+    function getVisitorId() {
+        if (visitorId) return visitorId;
+        try { visitorId = localStorage.getItem(visitorKey); } catch { /* Optional storage. */ }
+        if (!visitorId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(visitorId)) {
+            visitorId = crypto.randomUUID();
+            try { localStorage.setItem(visitorKey, visitorId); } catch { /* Keep it for this visit. */ }
+        }
+        return visitorId;
+    }
+
+    async function submitAttempt(combination) {
+        if (!hosted) {
+            try {
+                await decryptMessage(combination);
+                return {success: true, solvers: 0};
+            } catch { return {success: false}; }
+        }
+        const body = JSON.stringify({combination, visitorId: getVisitorId(), attemptId: crypto.randomUUID()});
+        const options = {method: 'POST', headers: {'Content-Type': 'application/json'}, body};
+        let response;
+        try { response = await fetch(counterEndpoint, options); }
+        catch { response = await fetch(counterEndpoint, options); }
+        if (response.status === 429) return {success: false};
+        if (!response.ok) throw new Error('Counter unavailable');
+        const result = await response.json();
+        if (typeof result.success !== 'boolean') throw new Error('Invalid response');
+        return result;
+    }
+
+    function rejectEntry() {
+        entry = '';
+        blockedUntil = Date.now() + lockoutMs;
+        try { sessionStorage.setItem(storageKey, String(blockedUntil)); } catch { /* Keep the deadline in memory. */ }
+        if (dialog.open) play('error');
+    }
+
     async function press(key) {
         if (unlocked || checking || Date.now() < blockedUntil) return;
+        connectionError = false;
         releaseButton();
         buttons.get(key === 'Backspace' ? 'Delete' : key).classList.add('pressed');
         pressTimer = setTimeout(releaseButton, 115);
@@ -123,16 +184,15 @@
                 checking = true;
                 render();
                 try {
-                    await decryptMessage(entry);
-                    unlocked = true;
-                    if (dialog.open) play('confirm');
+                    const result = await submitAttempt(entry);
+                    if (result.success) {
+                        counter.textContent = `Разгадали: ${result.solvers}`;
+                        unlocked = true;
+                        if (dialog.open) playEnding();
+                    } else rejectEntry();
                 } catch {
                     entry = '';
-                    blockedUntil = Date.now() + lockoutMs;
-                    try {
-                        sessionStorage.setItem(storageKey, String(blockedUntil));
-                    } catch { /* Keep the deadline in memory. */ }
-                    if (dialog.open) play('error');
+                    connectionError = true;
                 } finally {
                     checking = false;
                 }
@@ -154,7 +214,6 @@
         if (!event.repeat) press(event.key);
     });
     keys.querySelector('.lock-exit').addEventListener('click', () => dialog.close());
-    secret.querySelector('.secret-exit').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', event => {
         if (event.target === dialog) dialog.close();
     });
@@ -162,11 +221,18 @@
         if (dialog.open) return;
         clearTimeout(resetTimer);
         releaseButton();
+        stopEnding();
         play('cancel');
     });
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden) stopSounds();
+        if (document.hidden) {
+            stopSounds();
+            stopEnding();
+        }
     });
-    window.addEventListener('pagehide', stopSounds);
+    window.addEventListener('pagehide', () => {
+        stopSounds();
+        stopEnding();
+    });
     trigger.hidden = false;
 })();

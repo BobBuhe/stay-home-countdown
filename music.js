@@ -3,7 +3,7 @@
     const lock = document.querySelector('.lock');
     const targetVolume = () => {
         if (!lock.open) return 0.32;
-        return lock.dataset.state === 'open' ? 0.025 : 0.13;
+        return lock.dataset.state === 'open' ? 0 : 0.13;
     };
     music.volume = targetVolume();
     let frame;
