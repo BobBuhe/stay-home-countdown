@@ -162,6 +162,24 @@
     visibility: hidden;
 }
 .lock-clue.is-visible { visibility: visible; }
+.lock-clue.code-reminder {
+    display: grid;
+    place-items: center;
+    min-height: clamp(72px, 11svh, 108px);
+}
+.reminder-digit {
+    display: inline-block;
+    font: 900 clamp(54px, 10vw, 88px)/1 Impact, 'Arial Black', sans-serif;
+    color: #ff382a;
+    text-shadow: 0 0 18px #b71d124c;
+    animation: reminder-strike 3s ease-in-out both;
+}
+@keyframes reminder-strike {
+    0% { opacity: 0; transform: scale(.94); }
+    9% { opacity: 1; transform: scale(1.025); }
+    17%, 84% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(.98); }
+}
 .clue-character { position: relative; opacity: 0; }
 .clue-character.typed { opacity: 1; animation: letter-strike .32s ease-out both; }
 .clue-character.current-strike::after {
@@ -382,6 +400,6 @@ body:has(.lock[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
     .lock-item, .sealed-sign img { transition: none; }
     .seal-broken img, .revealed-sign:not([hidden]), .lock-secret:not([hidden]),
-    .secret-logo, .secret-congratulations, .secret-counter, .clue-character.typed,
+    .secret-logo, .secret-congratulations, .secret-counter, .clue-character.typed, .reminder-digit,
     .sealed-sign.returning .revealed-sign:not([hidden]) { animation: none; }
 }

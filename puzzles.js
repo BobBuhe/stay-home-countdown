@@ -6,6 +6,9 @@ const stayHomePuzzles = (() => {
     const revealSound = document.getElementById('seal-reveal-sound');
     const clue = document.querySelector('.lock-clue');
     const typewriter = document.getElementById('clue-typewriter');
+    const reminderSound = new Audio('assets/lock/reminder-key.wav');
+    reminderSound.preload = 'auto';
+    reminderSound.volume = 0.6;
     const lockDialog = document.querySelector('.lock');
     const progressKey = 'stayHome.puzzles.progress.v1';
     const clueTexts = [
@@ -14,10 +17,10 @@ const stayHomePuzzles = (() => {
         'Имя его написано светом.\nИстина скрыта во мраке, а путь к ней обратен порядку букв.',
         'Страж охраняет вход.\nСвидетель погребён под его ногами, где железо уступает тьме.',
         'Когда младший из четырёх вернётся в небытие,\nкоснись места, где покоится его тень.',
-        'Начни с Полярной звезды.\nПройди путь солнца и заверши его в сердце креста.',
-        'Дверь ждёт.'
+        'Начни с Полярной звезды.\nПройди путь солнца и заверши его в сердце креста.'
     ];
     const positions = ['Первая', 'Вторая', 'Третья', 'Четвёртая', 'Пятая', 'Шестая'];
+    const foundDigits = ['2', '7', '4', '9', '0', '3'];
     const gap = document.querySelector('.puzzle-gap');
     const traverse = document.querySelector('.puzzle-traverse');
     const lockShadow = document.querySelector('.puzzle-lock-shadow');
@@ -65,6 +68,33 @@ const stayHomePuzzles = (() => {
     let clueTimer;
     let showingDigit = false;
     let remainingSeals = 7;
+    let reminderActive = false;
+    let reminderTimer = null;
+    let reminderIndex = 0;
+
+    function pauseReminder() {
+        clearTimeout(reminderTimer);
+        reminderTimer = null;
+        reminderSound.pause();
+    }
+
+    function showReminderDigit() {
+        const digit = document.createElement('span');
+        digit.className = 'reminder-digit';
+        digit.textContent = foundDigits[reminderIndex];
+        digit.setAttribute('aria-label', `${positions[reminderIndex]} цифра кода — ${digit.textContent}`);
+        clue.replaceChildren(digit);
+        reminderSound.currentTime = 0;
+        reminderSound.play().catch(() => {});
+        reminderIndex = (reminderIndex + 1) % foundDigits.length;
+        reminderTimer = window.setTimeout(showReminderDigit, 3000);
+    }
+
+    function resumeReminder() {
+        if (!reminderActive || reminderTimer !== null || document.hidden || lockDialog.open || showingDigit) return;
+        reminderIndex = 0;
+        showReminderDigit();
+    }
 
     function elapsedTyping() {
         return audioOffset + (performance.now() - typingStarted) / 1000;
@@ -116,6 +146,12 @@ const stayHomePuzzles = (() => {
     function showClue() {
         stopTyping();
         clue.replaceChildren();
+        if (progress === foundDigits.length) {
+            clue.classList.add('is-visible', 'code-reminder');
+            reminderActive = true;
+            resumeReminder();
+            return;
+        }
         characters = [];
         nextCharacter = 0;
         clueTexts[progress].split('\n').forEach((line, index) => {
@@ -145,10 +181,12 @@ const stayHomePuzzles = (() => {
         clueTimer = window.setTimeout(showClue, delay);
     }
 
-    function reveal(position, digit) {
+    function reveal(position) {
         if (showingDigit || position > progress + 1) return false;
+        const digit = foundDigits[position - 1];
         const advancing = position === progress + 1;
         showingDigit = true;
+        pauseReminder();
         if (advancing) {
             progress = position;
             try { localStorage.setItem(progressKey, String(progress)); } catch { /* Optional storage. */ }
@@ -183,6 +221,7 @@ const stayHomePuzzles = (() => {
                 showingDigit = false;
                 revealSound.pause();
                 if (advancing) queueClue(1800);
+                else resumeReminder();
             }, fade);
         }, delay === 0 ? 2500 : 3800);
         return true;
@@ -194,7 +233,7 @@ const stayHomePuzzles = (() => {
         sign.classList.remove('seal-broken');
         void sign.offsetWidth;
         sign.classList.add('seal-broken');
-        if (remainingSeals === 0) reveal(1, '2');
+        if (remainingSeals === 0) reveal(1);
     });
 
     // The gap is empty until a visitor holds a finger or mouse button there.
@@ -211,7 +250,7 @@ const stayHomePuzzles = (() => {
         gap.classList.add('puzzle-contact');
         holdTimer = window.setTimeout(() => {
             cancelHold();
-            reveal(2, '7');
+            reveal(2);
         }, 2800);
     }
     gap.addEventListener('pointerdown', event => {
@@ -249,7 +288,7 @@ const stayHomePuzzles = (() => {
         if (!swipeStart) return;
         const solved = crossesDarkness(swipeStart, event);
         swipeStart = null;
-        if (solved) reveal(3, '4');
+        if (solved) reveal(3);
     });
     traverse.addEventListener('pointercancel', () => { swipeStart = null; });
     traverse.addEventListener('pointermove', event => {
@@ -261,20 +300,20 @@ const stayHomePuzzles = (() => {
         }
         if (crossesDarkness(hoverStart, event)) {
             hoverStart = null;
-            reveal(3, '4');
+            reveal(3);
         }
     });
     traverse.addEventListener('pointerleave', () => { hoverStart = null; });
     traverse.addEventListener('keydown', event => {
         if (event.key === 'ArrowLeft') {
             event.preventDefault();
-            reveal(3, '4');
+            reveal(3);
         }
     });
 
-    function revealLockShadow() { reveal(4, '9'); }
+    function revealLockShadow() { reveal(4); }
     function revealTimeShadow() {
-        if (['00', '59'].includes(seconds.textContent.trim())) reveal(5, '0');
+        if (['00', '59'].includes(seconds.textContent.trim())) reveal(5);
     }
     lockShadow.addEventListener('pointerup', revealLockShadow);
     timeShadow.addEventListener('pointerup', revealTimeShadow);
@@ -284,26 +323,37 @@ const stayHomePuzzles = (() => {
     document.addEventListener('click', playTypewriter);
     document.addEventListener('keydown', playTypewriter);
     new MutationObserver(() => {
-        if (lockDialog.open) pauseTyping();
-        else resumeTyping();
+        if (lockDialog.open) {
+            pauseTyping();
+            pauseReminder();
+        } else {
+            resumeTyping();
+            resumeReminder();
+        }
     }).observe(lockDialog, {attributeFilter: ['open']});
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
             cancelHold();
             pauseTyping();
+            pauseReminder();
             revealSound.pause();
-        } else resumeTyping();
+        } else {
+            resumeTyping();
+            resumeReminder();
+        }
     });
     window.addEventListener('pagehide', () => {
         typewriter.pause();
         revealSound.pause();
+        pauseReminder();
     });
+    window.addEventListener('pageshow', resumeReminder);
     updateZones();
     queueClue(10_000);
 
     return {
         tryCross(entry) {
-            return entry === '26845' && reveal(6, '3');
+            return entry === '26845' && reveal(6);
         }
     };
 })();
