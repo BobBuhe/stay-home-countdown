@@ -22,13 +22,21 @@
     <!-- /Yandex.Metrika counter -->
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="lock.css?v=seals-10">
+    <link rel="stylesheet" href="chapter-two.css?v=act-two-1">
+    <link rel="stylesheet" href="wall-horror.css?v=act-two-1">
+    <link rel="stylesheet" href="wall-puzzles.css?v=act-two-1">
     <script defer src="countdown.js"></script>
-    <script defer src="puzzles.js?v=seals-10"></script>
-    <script defer src="lock.js?v=seals-11"></script>
-    <script defer src="music.js?v=seals-11"></script>
+    <script defer src="puzzles.js?v=act-two-1"></script>
+    <script defer src="chapter-two.js?v=act-two-1"></script>
+    <script defer src="wall-horror.js?v=act-two-1"></script>
+    <script defer src="wall-puzzle-focus.js?v=act-two-1"></script>
+    <script defer src="terminal-audio.js?v=act-two-1"></script>
+    <script defer src="lock.js?v=act-two-fade"></script>
+    <script defer src="music.js?v=act-two-fade"></script>
 </head>
 <body>
     <audio id="background-music" src="assets/atlasaudio-scary-519914.mp3" autoplay loop preload="auto"></audio>
+    <audio id="chapter-two-music" src="assets/chapter2/act-two-music.mp3" loop preload="auto"></audio>
     <audio id="clue-typewriter" src="assets/lock/typewriter.mp3" preload="auto"></audio>
     <audio id="seal-reveal-sound" src="assets/lock/reveal.mp3" preload="auto"></audio>
     <audio id="ending-sound" src="assets/lock/ending.mp3" preload="auto"></audio>
@@ -76,6 +84,112 @@
                     <span class="lock-item" aria-hidden="true"></span>
                 </button>
                 <button type="button" class="puzzle-zone puzzle-lock-shadow" aria-label="Тьма под замком" hidden></button>
+                <section class="chapter-two" aria-label="Второй контур" hidden>
+                    <div class="wall-reveal" aria-hidden="true">
+                        <div class="wall-region wall-region-core"></div>
+                        <div class="wall-region wall-region-signal"></div>
+                        <div class="wall-region wall-region-relay"></div>
+                        <div class="wall-region wall-region-receiver"></div>
+                        <div class="wall-region wall-region-decoder"></div>
+                        <div class="wall-region wall-region-complete"></div>
+                        <div class="wall-breaker-state"></div>
+                    </div>
+                    <div class="wall-horror">
+                        <div class="horror-field" aria-hidden="true"></div>
+                        <button type="button" class="wall-prop prop-breaker" data-horror-action="breaker" data-min-phase="2" aria-label="Рубильник питания" aria-pressed="false" hidden>
+                            <span class="prop-mark" aria-hidden="true">I / O</span><span class="prop-slot" aria-hidden="true"><i></i></span>
+                        </button>
+                        <button type="button" class="wall-prop prop-knock" data-horror-action="knock" data-min-phase="2" aria-label="Кнопка проверки линии" hidden>
+                            <span class="prop-mark" aria-hidden="true">КОНТАКТ</span><span class="prop-push" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="wall-prop prop-radio" data-horror-action="radio" data-min-phase="3" data-position="0" aria-label="Настройка частоты" hidden>
+                            <span class="prop-mark" aria-hidden="true">0 · 1 · 2 · 3</span><span class="prop-dial" aria-hidden="true"><i></i></span>
+                        </button>
+                        <button type="button" class="wall-prop prop-lamp" data-horror-action="lamp" data-min-phase="3" aria-label="Переключатель аварийного освещения" aria-pressed="false" hidden>
+                            <span class="prop-mark" aria-hidden="true">СВЕТ</span><span class="prop-slot" aria-hidden="true"><i></i></span>
+                        </button>
+                        <button type="button" class="wall-prop prop-call" data-horror-action="call" data-min-phase="4" aria-label="Вызов по внутренней линии" hidden>
+                            <span class="prop-grille" aria-hidden="true"></span><span class="prop-push" aria-hidden="true"></span><span class="prop-mark" aria-hidden="true">ВЫЗОВ</span>
+                        </button>
+                        <button type="button" class="wall-prop prop-memory" data-horror-action="memory" data-min-phase="4" aria-label="Кнопка воспоминания" hidden>
+                            <span class="prop-mark" aria-hidden="true">ПАМЯТЬ</span><span class="prop-push" aria-hidden="true"></span>
+                        </button>
+                        <span class="horror-etch horror-etch-pipe" aria-hidden="true">··· − ·−· ·− ····</span>
+                        <span class="horror-etch horror-etch-memory" aria-hidden="true">ты слышал меня и тогда</span>
+                    </div>
+                    <section class="wall-tv" aria-label="Экран терминала">
+                        <span class="horror-reflection" aria-hidden="true"></span>
+                        <div id="tv-screen" class="tv-screen">
+                            <div class="tv-status">СБОЙ УСТРОЙСТВА</div>
+                            <pre id="tv-log" aria-live="polite">СОЕДИНЕНИЕ ПРЕРВАНО</pre>
+                            <div class="tv-actions" hidden>
+                                <span id="tv-entry" aria-live="polite"></span>
+                                <div class="tv-choices" role="group" aria-label="Последовательность символов">
+                                    <button type="button" data-tv-choice="0" aria-label="Круг">○</button>
+                                    <button type="button" data-tv-choice="1" aria-label="Треугольник">△</button>
+                                    <button type="button" data-tv-choice="2" aria-label="Квадрат">□</button>
+                                    <button type="button" data-tv-choice="3" aria-label="Ромб">◇</button>
+                                    <button type="button" data-tv-choice="4" aria-label="Крест">✚</button>
+                                </div>
+                                <div class="tv-commands"><button type="button" id="clear-tv">СБРОС</button><button type="button" id="verify-tv">ВВОД</button></div>
+                            </div>
+                        </div>
+                    </section>
+                    <header class="chapter-header" hidden><span class="chapter-indicator"></span><span id="chapter-status" role="status">ПОДАЧА ПИТАНИЯ</span></header>
+                    <div class="chapter-scroll">
+                        <div class="chapter-wall">
+                            <section class="chapter-device signal-device" aria-label="Терминал доступа">
+                                <div class="puzzle-heading"><h2>ТЕРМИНАЛ ДОСТУПА</h2><button class="instrument-zoom" type="button" aria-label="Приблизить терминал" title="Приблизить">⤢</button></div>
+                                <div class="hack-screen">
+                                    <div class="terminal-boot-sequence" hidden aria-hidden="true">
+                                        <span>ДОМ/ОС 4.07</span>
+                                        <span>ПРОВЕРКА ПАМЯТИ ... ОК</span>
+                                        <span>КАНАЛ СВЯЗИ ....... ОК</span>
+                                        <span>ЗАГРУЗКА КОМАНДНОЙ СТРОКИ</span>
+                                    </div>
+                                    <form class="terminal-command" aria-label="Командная строка" hidden>
+                                        <span class="terminal-command-label">ОЖИДАНИЕ КОМАНДЫ</span>
+                                        <div class="terminal-command-log" role="log" aria-live="polite"></div>
+                                        <label class="terminal-command-line"><span aria-hidden="true">&gt;</span><input id="terminal-command" aria-label="Введите команду" type="text" inputmode="text" enterkeyhint="go" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="120" placeholder="_"></label>
+                                    </form>
+                                    <div class="hack-system-name"><span>ДОМ/ОС · АРХИВ ПАМЯТИ</span><span id="hack-sector">1 / 3</span></div>
+                                    <div class="hack-top"><span id="hack-status" role="status">ПРОВЕРКА ДОСТУПА</span><span id="hack-attempts"></span></div>
+                                    <div class="hack-content"><div class="hack-words" role="group" aria-label="Дамп памяти и возможные пароли"></div><div class="hack-aside"><div class="hack-history" role="log" aria-label="Результаты попыток"></div><div class="hack-selection" id="hack-selection" aria-live="polite"></div></div></div>
+                                    <div class="hack-footer">СОВПАДЕНИЯ СИМВОЛОВ ПО ПОЗИЦИЯМ</div>
+                                    <div class="memory-screen" hidden><div class="memory-grid" aria-hidden="true"></div><span class="screen-caption">АРХИВ СИГНАЛА</span></div>
+                                </div>
+                                <div class="puzzle-device-output"><button type="button" class="hardware-key" id="replay-marks" hidden>АРХИВ</button><output class="node-signature" hidden></output></div>
+                            </section>
+                            <section class="chapter-device relay-device" aria-label="Распределитель питания" data-locked="true" data-powered="false" inert>
+                                <div class="puzzle-heading"><h2>РАСПРЕДЕЛИТЕЛЬ ПИТАНИЯ</h2><button class="instrument-zoom" type="button" aria-label="Приблизить распределитель" title="Приблизить">⤢</button></div>
+                                <div class="energy-screen">
+                                    <div class="energy-summary"><span id="energy-budget">ГЕНЕРАТОР</span><span id="energy-status" role="status">НЕТ ПИТАНИЯ</span></div>
+                                    <div class="energy-buses" role="group" aria-label="Три линии питания"></div>
+                                    <div class="energy-modules" role="group" aria-label="Модули маршрутизации"></div>
+                                </div>
+                                <div class="puzzle-device-output"><div class="relay-output"><span class="output-lamp"></span><span class="output-lamp"></span><span class="output-lamp"></span><span class="pulse-lamp"></span></div><button type="button" class="hardware-key" id="verify-energy" disabled>ПОДАТЬ</button><button type="button" class="hardware-key" id="replay-pulses" hidden>ИМПУЛЬС</button><output class="node-signature" hidden></output></div>
+                            </section>
+                            <section class="chapter-device receiver-device" aria-label="Приёмник" data-locked="true">
+                                <h2>ПРИЁМНИК</h2>
+                                <div class="receiver-display"><span class="receiver-light"></span><span id="receiver-message">НЕТ СИГНАЛА</span></div>
+                                <div class="receiver-wheels" role="group" aria-label="Три диска приёмника"></div>
+                                <p class="device-inscription">Длина импульсов.</p>
+                                <button type="button" class="hardware-key" id="verify-receiver" disabled>ПУСК</button>
+                                <output class="node-signature" hidden></output>
+                            </section>
+                            <section class="chapter-device decoder-device" aria-label="Дешифратор" data-locked="true" hidden>
+                                <span class="horror-reflection" aria-hidden="true"></span>
+                                <h2>ДЕШИФРАТОР</h2>
+                                <div class="decoder-display"><span class="receiver-light"></span><span id="decoder-message">НЕТ СИГНАЛА</span></div>
+                                <div class="decoder-board" role="group" aria-label="Четыре клеммы"></div>
+                                <p class="device-inscription">Порядок вспышек.</p>
+                                <button type="button" class="hardware-key" id="verify-decoder" disabled>СОЕДИНИТЬ</button>
+                                <output class="node-signature" hidden></output>
+                            </section>
+                        </div>
+                    </div>
+                    <dialog class="instrument-focus-dialog" aria-label="Приближённый экран"></dialog>
+                </section>
             </div>
             <p class="lock-clue"></p>
 

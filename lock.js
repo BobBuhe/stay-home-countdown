@@ -27,7 +27,12 @@
     const successSound = new Audio('assets/lock/success.mp3');
     successSound.preload = 'auto';
     successSound.volume = 0.85;
+    const chapterCueSeconds = 10.2;
     let endingTimer;
+    let chapterWaitTimer;
+    let endingPhase = 'idle';
+    let chapterPending = false;
+    let chapterOpening = false;
     const sounds = new Map();
     for (const name of ['cursor', 'cancel', 'confirm', 'error']) {
         const clips = Array.from({length: name === 'cursor' ? 3 : 1}, () => {
@@ -73,23 +78,72 @@
 
     function stopEnding() {
         clearTimeout(endingTimer);
+        clearTimeout(chapterWaitTimer);
+        endingPhase = 'idle';
+        chapterPending = false;
+        chapterOpening = false;
+        secret.classList.remove('ending-fade-out');
+        delete dialog.dataset.chapterMusic;
         successSound.pause();
         successSound.currentTime = 0;
         endingSound.pause();
         endingSound.currentTime = 0;
     }
 
-    function playEnding() {
+    function advanceChapter() {
+        if (!chapterPending || chapterOpening || endingPhase === 'fade' || document.hidden || !dialog.open || !unlocked) return;
+        clearTimeout(chapterWaitTimer);
+        endingPhase = 'fade';
+        endingSound.pause();
+        dialog.dataset.chapterMusic = 'fade-in';
+        secret.classList.add('ending-fade-out');
+        const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1700;
+        chapterWaitTimer = setTimeout(finishChapterOpening, delay);
+    }
+
+    async function finishChapterOpening() {
+        if (!chapterPending || chapterOpening || document.hidden || !dialog.open || !unlocked) return;
+        chapterOpening = true;
+        const opened = await stayHomeChapterTwo.advance();
+        chapterOpening = false;
+        if (opened) chapterPending = false;
+        else if (chapterPending && dialog.open) chapterWaitTimer = setTimeout(finishChapterOpening, 1000);
+    }
+
+    function startEndingAudio() {
+        if (endingPhase !== 'ending' || document.hidden || !dialog.open || !unlocked) return;
+        if (chapterPending && endingSound.currentTime >= chapterCueSeconds) {
+            advanceChapter();
+            return;
+        }
+        endingSound.play().catch(() => {
+            if (chapterPending && !document.hidden && dialog.open) {
+                clearTimeout(chapterWaitTimer);
+                chapterWaitTimer = setTimeout(advanceChapter, Math.max(0, chapterCueSeconds - endingSound.currentTime) * 1000);
+            }
+        });
+    }
+
+    endingSound.addEventListener('timeupdate', () => {
+        if (chapterPending && endingSound.currentTime >= chapterCueSeconds) advanceChapter();
+    });
+    endingSound.addEventListener('ended', () => {
+        if (chapterPending) advanceChapter();
+    });
+
+    function playEnding(chapterToken) {
         stopEnding();
         stopSounds();
         resetSound.pause();
-        if (document.hidden) return;
-        successSound.play().catch(() => {});
+        chapterPending = stayHomeChapterTwo.prepare(chapterToken);
+        endingPhase = 'success';
+        if (!document.hidden) successSound.play().catch(() => {});
         const fadeTime = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 850;
         const cueTime = Number.isFinite(successSound.duration) ? successSound.duration * 1000 : 850;
         const delay = Math.max(fadeTime, cueTime);
         endingTimer = window.setTimeout(() => {
-            if (dialog.open && unlocked && !document.hidden) endingSound.play().catch(() => {});
+            endingPhase = 'ending';
+            startEndingAudio();
         }, delay);
     }
 
@@ -124,8 +178,8 @@
             if (previouslyBlocked) beginRecovery();
         }
         previouslyBlocked = blocked;
-        trigger.dataset.state = blocked ? 'error' : recovering ? 'reset' : 'input';
-        trigger.setAttribute('aria-label', blocked ? 'Кодовый замок, ошибка' : 'Кодовый замок');
+        trigger.dataset.state = trigger.disabled ? 'open' : blocked ? 'error' : recovering ? 'reset' : 'input';
+        trigger.setAttribute('aria-label', trigger.disabled ? 'Кодовый замок, открыто' : blocked ? 'Кодовый замок, ошибка' : 'Кодовый замок');
         dialog.dataset.state = unlocked ? 'open' : blocked ? 'error' : recovering ? 'reset' : 'input';
         status.textContent = unlocked ? 'Открыто' : blocked ? 'ERROR' : checking ? '...' : connectionError ? 'Нет связи' : 'Введите код';
         digits.replaceChildren(...Array.from(entry.padEnd(codeLength, '-'), createDigit));
@@ -149,7 +203,7 @@
 
     async function decryptMessage(combination) {
         // A phone visiting the private HTTP preview has no Web Crypto context.
-        if (!window.isSecureContext && location.protocol === 'http:') {
+        if (!hosted && location.protocol === 'http:') {
             const response = await fetch('/api/unlock', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
@@ -179,8 +233,8 @@
     async function submitAttempt(combination) {
         if (!hosted) {
             try {
-                await decryptMessage(combination);
-                return {success: true, solvers: 0};
+                const localResult = await decryptMessage(combination);
+                return {success: true, solvers: 0, chapterToken: localResult?.chapterToken};
             } catch { return {success: false}; }
         }
         const body = JSON.stringify({combination, visitorId: getVisitorId(), attemptId: crypto.randomUUID()});
@@ -228,7 +282,9 @@
                     if (result.success) {
                         counter.textContent = `Разгадали: ${result.solvers}`;
                         unlocked = true;
-                        if (dialog.open) playEnding();
+                        if (dialog.open) {
+                            playEnding(result.chapterToken);
+                        }
                     } else rejectEntry();
                 } catch {
                     entry = '';
@@ -261,18 +317,25 @@
         if (dialog.open) return;
         releaseButton();
         stopEnding();
-        play('cancel');
+        if (!stayHomeChapterTwo.onDialogClose()) play('cancel');
     });
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
             stopSounds();
-            stopEnding();
+            successSound.pause();
+            endingSound.pause();
+            clearTimeout(chapterWaitTimer);
             resetSound.pause();
-        } else render();
+        } else {
+            render();
+            if (endingPhase === 'ending') startEndingAudio();
+            else if (endingPhase === 'fade') finishChapterOpening();
+        }
     });
     window.addEventListener('pagehide', () => {
         stopSounds();
         stopEnding();
+        stayHomeChapterTwo.onPageHide();
         resetSound.pause();
     });
     window.addEventListener('pageshow', render);

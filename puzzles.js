@@ -34,22 +34,27 @@ const stayHomePuzzles = (() => {
     revealSound.volume = 0.75;
     typewriter.volume = 0.6;
     let progress = 0;
+    let chapterActive = false;
     try {
         progress = Math.max(0, Math.min(6, Math.floor(Number(localStorage.getItem(progressKey)) || 0)));
     } catch { /* The puzzle also works without storage. */ }
 
     for (const restart of document.querySelectorAll('.puzzle-restart')) {
         restart.addEventListener('click', () => {
-            try { localStorage.removeItem(progressKey); } catch { /* In-memory progress resets on reload. */ }
+            try {
+                localStorage.removeItem(progressKey);
+                localStorage.setItem('stayHome.chapterTwo.replay.v1', '1');
+            } catch { /* In-memory progress resets on reload. */ }
+            try { sessionStorage.removeItem('stayHome.chapterTwo.token.v1'); } catch { /* Optional storage. */ }
             location.reload();
         });
     }
 
     function updateZones() {
-        gap.hidden = progress < 1;
-        traverse.hidden = progress < 2;
-        lockShadow.hidden = progress < 3;
-        timeShadow.hidden = progress < 4;
+        gap.hidden = chapterActive || progress < 1;
+        traverse.hidden = chapterActive || progress < 2;
+        lockShadow.hidden = chapterActive || progress < 3;
+        timeShadow.hidden = chapterActive || progress < 4;
     }
 
     // Measured strikes in the typewriter recording, in seconds.
@@ -98,7 +103,7 @@ const stayHomePuzzles = (() => {
     }
 
     function resumeReminder() {
-        if (!reminderActive || reminderTimer !== null || document.hidden || lockDialog.open || showingDigit) return;
+        if (chapterActive || !reminderActive || reminderTimer !== null || document.hidden || lockDialog.open || showingDigit) return;
         reminderIndex = 0;
         showReminderDigit();
     }
@@ -151,6 +156,7 @@ const stayHomePuzzles = (() => {
     }
 
     function showClue() {
+        if (chapterActive) return;
         stopTyping();
         clue.replaceChildren();
         if (progress === foundDigits.length) {
@@ -189,7 +195,7 @@ const stayHomePuzzles = (() => {
     }
 
     function reveal(position) {
-        if (showingDigit || position > progress + 1) return false;
+        if (chapterActive || showingDigit || position > progress + 1) return false;
         const digit = foundDigits[position - 1];
         const advancing = position === progress + 1;
         showingDigit = true;
@@ -235,7 +241,7 @@ const stayHomePuzzles = (() => {
     }
 
     sign.addEventListener('click', () => {
-        if (showingDigit) return;
+        if (chapterActive || showingDigit) return;
         remainingSeals -= 1;
         sign.classList.remove('seal-broken');
         void sign.offsetWidth;
@@ -359,6 +365,14 @@ const stayHomePuzzles = (() => {
     queueClue(10_000);
 
     return {
+        pauseForChapter() {
+            chapterActive = true;
+            clearTimeout(clueTimer);
+            stopTyping();
+            pauseReminder();
+            clue.classList.remove('is-visible');
+            updateZones();
+        },
         tryCross(entry) {
             return entry === '2864' && reveal(6);
         }
