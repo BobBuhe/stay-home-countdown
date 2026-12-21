@@ -1,6 +1,27 @@
 .page {
     padding-block: clamp(18px, 4svh, 52px);
 }
+.puzzle-restart {
+    position: fixed;
+    top: max(10px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: #776562;
+    font: 28px/1 Arial, sans-serif;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: color .2s, transform .2s;
+}
+.puzzle-restart:is(:hover, :focus-visible) { color: #dfcbc3; }
+.puzzle-restart:active { transform: rotate(-35deg); }
 .lock-trigger, .lock button {
     border: 0;
     padding: 0;
@@ -443,7 +464,7 @@ body:has(.lock[open]) { overflow: hidden; }
     .lock-clue { line-height: 1.25; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .lock-item, .sealed-sign img { transition: none; }
+    .lock-item, .sealed-sign img, .puzzle-restart { transition: none; }
     .seal-broken img, .revealed-sign:not([hidden]), .lock-secret:not([hidden]),
     .secret-logo, .secret-congratulations, .secret-counter, .clue-character.typed, .reminder-digit,
     .lock-trigger[data-state="error"] .lock-item::before, .lock-trigger[data-state="reset"] .lock-item::before,

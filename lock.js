@@ -6,7 +6,7 @@
         data: 'Q2GdIz1SdNyZ54Ws2hj+rnnvA9/MGn3wAuOje5Kg7UEAiuD9IXpS6iFtFtP+0C7DKW9DPl0imbyVVk9d0G1eiHsbzBWzpUwHB3EnEhZM2pgrQQI52au/DidraoHAiMKrX4/usbzy7tz+/o1VqrHhbWnfoT+hZTFbgwTFD2GJCNfu80Fj4BL+5NstOPrjBQsShtyNSQzYt6RSLrRvVqTd7v+nsgO9YydqRWcLy8H3GpV8LUfFilLA6XAQcvPcXKcxIpU='
     };
     const codeLength = 6;
-    const lockoutMs = 60_000;
+    const lockoutMs = 15_000;
     const storageKey = 'stayHome.lock.until';
     const visitorKey = 'stayHome.counter.visitor.v1';
     const counterEndpoint = 'https://stay-home-puzzle-public-api.zhmxnl.chatgpt.site/api/attempt';
@@ -50,7 +50,9 @@
     let connectionError = false;
     let blockedUntil = 0;
     try {
-        blockedUntil = Number(sessionStorage.getItem(storageKey)) || 0;
+        const savedDeadline = Number(sessionStorage.getItem(storageKey)) || 0;
+        blockedUntil = Math.min(savedDeadline, Date.now() + lockoutMs);
+        if (blockedUntil !== savedDeadline) sessionStorage.setItem(storageKey, String(blockedUntil));
     } catch { /* Local files may lack session storage. */ }
     let previouslyBlocked = blockedUntil > Date.now();
     let recovering = false;
