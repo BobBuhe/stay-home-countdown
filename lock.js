@@ -17,6 +17,8 @@
     const readout = dialog.querySelector('#lock-readout');
     const sign = document.querySelector('.sealed-sign');
     const revealedSign = sign.querySelector('.revealed-sign');
+    const revealSound = document.getElementById('seal-reveal-sound');
+    revealSound.volume = 0.75;
     const clue = document.querySelector('.lock-clue');
     const typewriter = document.getElementById('clue-typewriter');
     typewriter.volume = 0.6;
@@ -99,6 +101,10 @@
             sign.classList.add('unsealed');
             sign.setAttribute('aria-label', 'Первая цифра кода — 2');
             revealedSign.hidden = false;
+            const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700;
+            window.setTimeout(() => {
+                if (!document.hidden) revealSound.play().catch(() => {});
+            }, delay);
         }
     });
     const sounds = new Map();
@@ -233,8 +239,14 @@
         play('cancel');
     });
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden) stopSounds();
+        if (document.hidden) {
+            stopSounds();
+            revealSound.pause();
+        }
     });
-    window.addEventListener('pagehide', stopSounds);
+    window.addEventListener('pagehide', () => {
+        stopSounds();
+        revealSound.pause();
+    });
     trigger.hidden = false;
 })();
