@@ -13,14 +13,14 @@
     border: 0;
     padding: 0;
     background: transparent;
-    color: #776562;
-    font: 28px/1 Arial, sans-serif;
+    color: #ca5449;
+    font: 34px/1 Arial, sans-serif;
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     transition: color .2s, transform .2s;
 }
-.puzzle-restart:is(:hover, :focus-visible) { color: #dfcbc3; }
+.puzzle-restart:is(:hover, :focus-visible) { color: #ff8875; }
 .puzzle-restart:active { transform: rotate(-35deg); }
 .lock-trigger, .lock button {
     border: 0;

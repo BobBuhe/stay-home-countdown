@@ -38,10 +38,12 @@ const stayHomePuzzles = (() => {
         progress = Math.max(0, Math.min(6, Math.floor(Number(localStorage.getItem(progressKey)) || 0)));
     } catch { /* The puzzle also works without storage. */ }
 
-    document.querySelector('.puzzle-restart').addEventListener('click', () => {
-        try { localStorage.removeItem(progressKey); } catch { /* In-memory progress resets on reload. */ }
-        location.reload();
-    });
+    for (const restart of document.querySelectorAll('.puzzle-restart')) {
+        restart.addEventListener('click', () => {
+            try { localStorage.removeItem(progressKey); } catch { /* In-memory progress resets on reload. */ }
+            location.reload();
+        });
+    }
 
     function updateZones() {
         gap.hidden = progress < 1;
