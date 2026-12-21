@@ -49,6 +49,7 @@
     cursor: pointer;
     touch-action: manipulation;
     container-type: inline-size;
+    z-index: 3;
 }
 .sealed-sign:focus-visible { outline: 1px solid #76584a; outline-offset: 6px; }
 .sealed-sign img { transition: opacity .65s, filter .65s; }
@@ -80,6 +81,63 @@
     color: #baada1;
     font: bold clamp(8px, 4cqw, 12px)/1.2 'Courier New', monospace;
     letter-spacing: .16em;
+    text-transform: uppercase;
+}
+.title, .timer, .seconds-unit, .lock-anchor { position: relative; }
+.lock-anchor { display: flow-root; }
+.puzzle-zone {
+    position: absolute;
+    z-index: 2;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: default;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+.puzzle-zone:focus-visible { outline: 1px solid #633129; outline-offset: -2px; }
+.puzzle-gap {
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: clamp(44px, 5vw, 68px);
+    transform: translateX(-50%);
+    touch-action: none;
+}
+.puzzle-gap.puzzle-contact {
+    background: radial-gradient(ellipse, #ae241112, transparent 65%);
+}
+.puzzle-traverse {
+    top: calc(100% - 12px);
+    left: 50%;
+    width: min(94vw, 1200px);
+    height: clamp(44px, 9svh, 90px);
+    transform: translateX(-50%);
+    touch-action: pan-y;
+}
+.puzzle-lock-shadow {
+    left: 50%;
+    bottom: -7px;
+    width: min(29vw, 110px);
+    height: 44px;
+    transform: translateX(-50%);
+}
+.puzzle-time-shadow {
+    left: 50%;
+    bottom: -44px;
+    width: max(44px, 74%);
+    height: 44px;
+    transform: translateX(-50%);
+}
+.puzzle-lock-shadow:hover, .puzzle-time-shadow:hover {
+    background: radial-gradient(ellipse, #7d201012, transparent 68%);
+}
+.sealed-sign.returning .revealed-sign:not([hidden]) {
+    animation: seal-disappear .55s ease-in both;
+}
+@keyframes seal-disappear {
+    from { opacity: 1; }
+    to { opacity: 0; }
 }
 @keyframes break-seal {
     0% { filter: brightness(.42) grayscale(1); transform: translateX(1px); }
@@ -88,6 +146,7 @@
 }
 .lock-clue {
     max-width: 56ch;
+    min-height: 3em;
     margin: 0 auto;
     color: #e2d6c7;
     font: clamp(14px, 2.15vw, 19px)/1.5 'Courier New', monospace;
@@ -260,31 +319,41 @@ body:has(.lock[open]) { overflow: hidden; }
     display: grid;
     place-items: center;
     padding: 28px;
-    background: radial-gradient(ellipse at 50% 43%, #180e0c 0%, #080504 37%, #000 74%);
+    background: #000;
     text-align: center;
-    animation: secret-appear 1.4s .65s both;
+    animation: ending-interference 1.15s .4s both;
 }
-.secret-message { position: relative; width: min(100%, 720px); }
-.secret-message p { margin: 0; white-space: pre-line; }
-.secret-signal {
-    color: #a26b58;
-    font: 12px/1.5 'Courier New', monospace;
-    letter-spacing: .28em;
-    text-transform: uppercase;
-    animation: secret-appear 1s 1.5s both;
+.lock-secret::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(#9b88882b 0 1px, transparent 1px 5px);
+    animation: ending-scan 1.15s .4s both;
 }
-.secret-voice {
-    padding-block: clamp(14px, 5svh, 42px);
-    color: #d1c5b5;
-    font: clamp(27px, 5.2vw, 56px)/1.13 Georgia, serif;
-    letter-spacing: -.025em;
-    text-shadow: 0 0 36px #a35b4344;
-    animation: secret-appear 2s 2.4s both;
+.secret-logo {
+    display: block;
+    width: min(76vw, 480px, 64svh);
+    height: auto;
+    filter: drop-shadow(0 0 28px #6b29242b);
+    animation: ending-logo 2s 1.05s both;
 }
-.secret-warning {
-    color: #a95a4b;
-    font: clamp(13px, 2.3vw, 19px)/1.55 'Courier New', monospace;
-    animation: secret-appear 2s 5.3s both;
+@keyframes ending-interference {
+    0% { opacity: 0; }
+    17%, 32% { opacity: 1; background-color: #1b1515; }
+    45% { opacity: .14; background-color: #000; }
+    65%, 100% { opacity: 1; background-color: #000; }
+}
+@keyframes ending-scan {
+    0%, 100% { opacity: 0; transform: translateY(0); }
+    20%, 45% { opacity: .55; transform: translateY(3px); }
+    33% { opacity: .15; transform: translateY(-4px); }
+}
+@keyframes ending-logo {
+    0% { opacity: 0; transform: scale(.98); }
+    25% { opacity: .3; }
+    38% { opacity: .12; }
+    100% { opacity: 1; transform: scale(1); }
 }
 .lock .secret-exit {
     position: absolute;
@@ -295,7 +364,7 @@ body:has(.lock[open]) { overflow: hidden; }
     min-height: 48px;
     color: #8c7565;
     font: 28px/1 'Courier New', monospace;
-    animation: secret-appear 1s 6.6s both;
+    animation: secret-appear 1s 2.7s both;
 }
 .lock .secret-exit:is(:hover, :focus-visible) { color: #f0d7bc; }
 @keyframes secret-appear {
@@ -310,10 +379,11 @@ body:has(.lock[open]) { overflow: hidden; }
     .lock-panel { width: 54svh; }
     .lock-screen { font-size: 5.7cqw; }
     .lock-clue { line-height: 1.25; }
-    .secret-voice { font-size: clamp(24px, 8svh, 38px); }
 }
 @media (prefers-reduced-motion: reduce) {
     .lock-item, .sealed-sign img { transition: none; }
     .seal-broken img, .revealed-sign:not([hidden]), .lock-secret:not([hidden]),
-    .secret-signal, .secret-voice, .secret-warning, .lock .secret-exit, .clue-character.typed { animation: none; }
+    .lock-secret::before, .secret-logo, .lock .secret-exit, .clue-character.typed,
+    .sealed-sign.returning .revealed-sign:not([hidden]) { animation: none; }
+    .lock-secret::before { opacity: 0; }
 }

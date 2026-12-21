@@ -8,7 +8,7 @@
     <title>Stay Home — до релиза</title>
     <!-- Yandex.Metrika counter -->
     <script>
-        if (location.protocol !== 'file:' && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+        if (['xn--i1agfkfim6d.xn--p1ai', 'www.xn--i1agfkfim6d.xn--p1ai', 'bobbuhe.github.io'].includes(location.hostname)) {
         (function(m,e,t,r,i,k,a){
             m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
             m[i].l=1*new Date();
@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="lock.css">
     <script defer src="countdown.js"></script>
+    <script defer src="puzzles.js"></script>
     <script defer src="lock.js"></script>
     <script defer src="music.js"></script>
 </head>
@@ -37,10 +38,11 @@
                 <button type="button" class="sealed-sign" aria-label="Стэй Хоум">
                     <img src="assets/logo.png" width="1288" height="976" alt="">
                     <span class="revealed-sign" hidden>
-                        <span class="revealed-digit">2</span>
-                        <span class="revealed-position">ПЕРВАЯ ЦИФРА</span>
+                        <span class="revealed-digit"></span>
+                        <span class="revealed-position"></span>
                     </span>
                 </button>
+                <button type="button" class="puzzle-zone puzzle-traverse" aria-label="Пространство под знаком" hidden></button>
             </h1>
 
             <p class="visually-hidden" id="timer-title" aria-live="polite">До релиза</p>
@@ -57,18 +59,23 @@
                     <span class="value" id="minutes">–</span>
                     <span class="label">Минут</span>
                 </div>
-                <div class="unit">
+                <div class="unit seconds-unit">
                     <span class="value" id="seconds">–</span>
                     <span class="label">Секунд</span>
+                    <button type="button" class="puzzle-zone puzzle-time-shadow" aria-label="Тень секунд" hidden></button>
                 </div>
+                <button type="button" class="puzzle-zone puzzle-gap" aria-label="Промежуток между часами и минутами" hidden></button>
             </div>
 
             <time id="release-date" datetime="2026-12-28T20:00:00+04:00" hidden>28 декабря 2026 · 20:00</time>
 
-            <button type="button" class="lock-trigger" aria-label="Кодовый замок" aria-haspopup="dialog" hidden>
-                <span class="lock-item" aria-hidden="true"></span>
-            </button>
-            <p class="lock-clue">Написанное внутри и отвне хранили печати.<br>Сними их со знака над отсчётом.</p>
+            <div class="lock-anchor">
+                <button type="button" class="lock-trigger" aria-label="Кодовый замок" aria-haspopup="dialog" hidden>
+                    <span class="lock-item" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="puzzle-zone puzzle-lock-shadow" aria-label="Тьма под замком" hidden></button>
+            </div>
+            <p class="lock-clue"></p>
 
             <noscript><p class="note">Для обновления таймера включите JavaScript.</p></noscript>
         </section>
@@ -90,11 +97,7 @@
             </div>
         </div>
         <div class="lock-secret" hidden>
-            <div class="secret-message">
-                <p class="secret-signal"></p>
-                <p class="secret-voice"></p>
-                <p class="secret-warning"></p>
-            </div>
+            <img class="secret-logo" src="assets/logo.png" width="1288" height="976" alt="Стэй Хоум">
             <button type="button" class="secret-exit" aria-label="Вернуться к отсчёту">←</button>
         </div>
     </dialog>
