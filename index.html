@@ -27,12 +27,19 @@
     <script defer src="music.js"></script>
 </head>
 <body>
-    <audio id="background-music" src="assets/atlasaudio-scary-519914.mp3" loop preload="metadata"></audio>
+    <audio id="background-music" src="assets/atlasaudio-scary-519914.mp3" autoplay loop preload="auto"></audio>
+    <audio id="clue-typewriter" src="assets/lock/typewriter.mp3" preload="auto"></audio>
     <noscript><div><img src="https://mc.yandex.ru/watch/115226024" style="position:absolute; left:-9999px;" alt=""></div></noscript>
     <main class="page">
         <section class="release" aria-labelledby="game-title">
             <h1 id="game-title" class="title">
-                <img src="assets/logo.png" width="1288" height="976" alt="Стэй Хоум">
+                <button type="button" class="sealed-sign" aria-label="Стэй Хоум">
+                    <img src="assets/logo.png" width="1288" height="976" alt="">
+                    <span class="revealed-sign" hidden>
+                        <span class="revealed-digit">2</span>
+                        <span class="revealed-position">ПЕРВАЯ ЦИФРА</span>
+                    </span>
+                </button>
             </h1>
 
             <p class="visually-hidden" id="timer-title" aria-live="polite">До релиза</p>
@@ -60,6 +67,7 @@
             <button type="button" class="lock-trigger" aria-label="Кодовый замок" aria-haspopup="dialog" hidden>
                 <span class="lock-item" aria-hidden="true"></span>
             </button>
+            <p class="lock-clue">Написанное внутри и отвне хранили печати.<br>Сними их со знака над отсчётом.</p>
 
             <noscript><p class="note">Для обновления таймера включите JavaScript.</p></noscript>
         </section>
@@ -79,9 +87,14 @@
                 <button>0</button>
                 <button class="lock-exit" aria-label="Выйти из замка" title="Выйти">←</button>
             </div>
-            <div class="lock-secret" hidden>
-                <p>Я тоже слышу,<br>как ты стучишь.</p>
+        </div>
+        <div class="lock-secret" hidden>
+            <div class="secret-message">
+                <p class="secret-signal"></p>
+                <p class="secret-voice"></p>
+                <p class="secret-warning"></p>
             </div>
+            <button type="button" class="secret-exit" aria-label="Вернуться к отсчёту">←</button>
         </div>
     </dialog>
 </body>

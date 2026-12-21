@@ -1,7 +1,11 @@
 (() => {
     const music = document.getElementById('background-music');
     const lock = document.querySelector('.lock');
-    const targetVolume = () => lock.open ? 0.13 : 0.32;
+    const targetVolume = () => {
+        if (!lock.open) return 0.32;
+        return lock.dataset.state === 'open' ? 0.025 : 0.13;
+    };
+    music.volume = targetVolume();
     let frame;
 
     function adjustVolume() {
@@ -25,7 +29,7 @@
         music.play().catch(() => {});
     }
 
-    new MutationObserver(adjustVolume).observe(lock, {attributeFilter: ['open']});
+    new MutationObserver(adjustVolume).observe(lock, {attributeFilter: ['open', 'data-state']});
     document.addEventListener('click', play);
     document.addEventListener('keydown', play);
     document.addEventListener('visibilitychange', () => {
