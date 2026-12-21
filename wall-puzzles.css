@@ -165,12 +165,7 @@
 .chapter-two .puzzle-device-output .output-lamp { width:8px;height:8px; }
 .chapter-two .puzzle-device-output .pulse-lamp { width:12px;height:12px;margin-left:4px; }
 .chapter-two .puzzle-device-output .node-signature { margin:0;font-size:clamp(9px,.73cqw,11px); }
-@media (max-width:1149px), (max-height:674px) {
-    .chapter-two :is(.signal-device,.relay-device) { min-height:265px;padding:40px 10%;grid-template-columns:minmax(0,1fr); }
-    .hack-screen,.energy-screen { font-size:11px; }
-    .chapter-two button.hack-word { min-height:23px; }
-    .energy-module { min-height:30px; }
-}
+
 /* A close-up of the same powered instrument. No duplicated puzzle state. */
 body:has(.instrument-focus-dialog[open]) { overflow:hidden; }
 .instrument-focus-dialog:not([open]) { display:none; }
@@ -291,10 +286,7 @@ body:has(.instrument-focus-dialog[open]) { overflow:hidden; }
 .signal-device[data-boot="true"] .hack-aside,.signal-device[data-boot="true"] .hack-footer { animation:terminal-print .3s 1.95s steps(16,end) both; }
 @keyframes terminal-print { from { clip-path:inset(0 100% 0 0);visibility:hidden; } 1% { visibility:visible; } to { clip-path:inset(0);visibility:visible; } }
 @keyframes tube-warm { from { filter:brightness(.08) contrast(1.2); } 50% { filter:brightness(.7); } to { filter:none; } }
-@media (max-width:1149px), (max-height:674px) {
-    .hack-screen { font-size:clamp(6.5px,1.65vw,9px); }
-    .chapter-two button.hack-word,.chapter-two button.hack-fragment { min-height:0; padding:0; }
-}
+
 @media (max-width:540px) {
     .instrument-focus-dialog .hack-content { grid-template-columns:1fr; gap:8px; }
     .instrument-focus-dialog .hack-words { grid-template-columns:1fr;gap:8px; }
@@ -357,9 +349,7 @@ body:has(.instrument-focus-dialog[open]) { overflow:hidden; }
 .instrument-focus-dialog .hack-dump-row { line-height:1.34;gap:.45em; }
 .instrument-focus-dialog button.hack-char { display:inline-block;width:1ch;min-width:1ch;min-height:0;padding:0; }
 .signal-device[data-boot="true"] .hack-aside,.signal-device[data-boot="true"] .hack-footer { animation-delay:2.35s; }
-@media (max-width:1149px), (max-height:674px) {
-    .hack-screen { font-size:clamp(6px,1.5vw,8px); }
-}
+
 @media (max-width:540px) {
     .instrument-focus-dialog .hack-screen { font-size:clamp(11px,3vw,14px);min-height:0; }
     .instrument-focus-dialog .hack-content { grid-template-columns:1fr; }
@@ -463,101 +453,25 @@ body:has(.instrument-focus-dialog[open]) { overflow:hidden; }
     .instrument-focus-dialog .instrument-focused :is(.hack-screen,.energy-screen) { padding:4px 6px; }
 }
 
-/* In a portrait layout the hardware uses the same measured crops as the close-up.
-   The keypad and both physical switches share a single section of the wall. */
-@media (max-width:1149px), (max-height:674px) {
-    .release:has(.chapter-two[data-phase="2"]:not([hidden])) {
-        --mobile-wall-width:min(96vw,500px);
-        display:grid;
-        grid-template-columns:minmax(0,1fr);
-        grid-template-areas:'logo' 'timer' 'controls' 'signal' 'relay';
-        justify-items:center;
-        align-items:center;
-        width:100%;
-        gap:0;
-        padding:12px 0 28px;
+/* Keep the wall in its original proportions on narrow screens. The full-size
+   view opens when the player touches the terminal. */
+@media (max-width:700px) {
+    .release:has(.chapter-unlocked) { overflow:clip; }
+    .chapter-two .chapter-device[data-powered="false"] { overflow:hidden; }
+    .release:has(.chapter-unlocked) .timer { --dot-size:clamp(1px,.22cqw,4px); }
+    .release:has(.chapter-unlocked) .timer .label { font-size:clamp(5px,.9cqw,9px); }
+    .chapter-two .signal-device:not(.instrument-focused) .hack-screen { padding:.65cqw; }
+    .chapter-two .signal-device:not(.instrument-focused) .terminal-command {
+        font-size:clamp(5px,.8cqw,10px);
+        gap:.45em;
+        padding:.2em .25em;
     }
-    .release:has(.chapter-two[data-phase="2"]:not([hidden])) .title {
-        grid-area:logo;
-        width:clamp(142px,43vw,205px);
-        margin:12px 0 20px;
-    }
-    .release:has(.chapter-two[data-phase="2"]:not([hidden])) .timer {
-        grid-area:timer;
-        --digit-width:clamp(19px,6.8vw,35px);
-        gap:clamp(7px,2.1vw,12px);
-        margin:16px 0 24px;
-    }
-    .release:has(.chapter-two[data-phase="2"]:not([hidden])) .timer::before { inset:-40% -14% -40%; }
-    .release:has(.chapter-two[data-phase="2"]:not([hidden])) .timer .label {
-        margin-top:5px;
-        font-size:clamp(8px,2.4vw,11px);
-    }
-    .release:has(.chapter-two[data-phase="2"]:not([hidden])) .lock-trigger:not([hidden]) {
-        grid-area:controls;
-        z-index:2;
-        width:calc(var(--mobile-wall-width) * .28);
-        margin:0;
-        align-self:center;
-    }
-    .chapter-two[data-phase="2"] .wall-horror {
-        grid-area:controls;
-        display:block;
-        position:relative;
-        isolation:isolate;
-        width:var(--mobile-wall-width);
-        aspect-ratio:532/335;
-        margin:0;
-        padding:0;
-    }
-    .chapter-two[data-phase="2"] .wall-horror::before {
-        content:'';
-        position:absolute;
-        inset:0;
-        z-index:-1;
-        background:url('assets/chapter2/connected-wall-integrated.png') 50% 92.409% / 314.286% 280.895% no-repeat;
-        mask-image:radial-gradient(ellipse,#000 58%,transparent 100%);
-    }
-    .chapter-two[data-phase="2"] .wall-horror .horror-field { inset:0; }
-    .chapter-two[data-phase="2"] .wall-horror:has(.prop-breaker[aria-pressed="true"])::before {
-        background-image:url('assets/chapter2/connected-wall-breaker-down.png');
-    }
-    .chapter-two[data-phase="2"] .wall-horror .wall-prop {
-        position:absolute;
-        min-height:44px;
-        background:none;
-        mask-image:none;
-        filter:none;
-    }
-    .chapter-two[data-phase="2"] .wall-horror .prop-breaker { inset:3% auto auto 7.9%; width:17.3%; height:38.5%; }
-    .chapter-two[data-phase="2"] .wall-horror .prop-knock { inset:10.7% auto auto 72.6%; width:20%; height:31%; }
-    .chapter-two[data-phase="2"] .wall-horror .prop-knock[aria-pressed="true"],
-    .chapter-two[data-phase="2"] .wall-horror .prop-knock[data-active="true"] {
-        background:radial-gradient(ellipse at 55% 45%,#fc54265c,transparent 58%);
-    }
-    .chapter-two[data-phase="2"][data-intro="centre"] .wall-horror::before { opacity:0; }
-    .chapter-two[data-phase="2"][data-intro="sides"] .wall-horror::before { animation:side-emerge 2.65s both; }
-    .chapter-two[data-phase="2"] :is(.signal-device,.relay-device):not(.instrument-focused) {
-        width:var(--mobile-wall-width);
-        height:calc(var(--mobile-wall-width) * .598214);
-        min-height:0;
-        padding:calc(var(--mobile-wall-width) * .126) calc(var(--mobile-wall-width) * .15) calc(var(--mobile-wall-width) * .123) calc(var(--mobile-wall-width) * .118);
-        margin:-5px 0 0;
-        overflow:hidden;
-    }
-    .chapter-two[data-phase="2"] .signal-device:not(.instrument-focused) { grid-area:signal; }
-    .chapter-two[data-phase="2"] .relay-device:not(.instrument-focused) { grid-area:relay; }
-    .chapter-two[data-phase="2"] :is(.signal-device,.relay-device):not(.instrument-focused)::before {
-        background:url('assets/chapter2/connected-wall-integrated.png') 5.3957% 96.6997% / 298.571% 280.895% no-repeat;
-        mask-image:radial-gradient(ellipse,#000 65%,transparent 100%);
-    }
-    .chapter-two[data-phase="2"] .relay-device:not(.instrument-focused)::before { background-position:94.9% 96.6997%; }
-    .chapter-two[data-phase="2"] .signal-device:not(.instrument-focused) .terminal-command {
-        padding:.4em .5em;
-        font-size:clamp(12px,3.1vw,16px);
-        gap:.5em;
-    }
-    @media (prefers-reduced-motion:reduce) {
-        .chapter-two[data-phase="2"][data-intro="sides"] .wall-horror::before { animation:none; }
-    }
+    .chapter-two .signal-device:not(.instrument-focused) .terminal-command-log { max-height:2.8em; overflow:hidden; }
+}
+@media (max-width:700px) and (pointer:coarse) {
+    .chapter-two .wall-prop.prop-breaker,
+    .chapter-two .wall-prop.prop-knock { min-width:32px;min-height:32px;translate:-50% -50%; }
+    .chapter-two .wall-prop.prop-breaker { left:39.325%;top:67.65%; }
+    .chapter-two .wall-prop.prop-knock { left:60.325%;top:68.6%; }
+    .chapter-two .prop-knock::after { inset:50% auto auto 50%;width:14px;height:14px;translate:-50% -50%; }
 }

@@ -187,19 +187,7 @@
 .chapter-two .decoder-device[data-powered="false"] > .horror-reflection { visibility:visible; }
 .chapter-two[data-horror-presence="true"][data-phase="3"] .decoder-device[data-powered="false"] > .horror-reflection { opacity:.67; }
 .chapter-two[data-horror-presence="true"][data-phase="4"] .wall-tv[data-powered="false"] > .horror-reflection { opacity:.78; }
-@media (max-width:1149px), (max-height:674px) {
-    .wall-horror { display:grid; order:-1; position:relative; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; width:min(88vw,440px); margin:0 auto 15px; padding:6px; }
-    .horror-field { inset:-14px; }
-    .chapter-two .wall-prop { position:relative; inset:auto; width:100%; min-height:82px; height:auto; font-size:9px; }
-    .prop-slot { max-width:32px; height:35px; }
-    .prop-push { width:29px; }
-    .prop-dial { width:31px; }
-    .prop-grille { max-width:50px; }
-    .horror-etch { position:relative; inset:auto; grid-column:1/-1; transform:none; display:none; }
-    .chapter-two[data-horror-reveal="true"] .horror-etch-pipe,
-    .chapter-two[data-horror-memory="true"] .horror-etch-memory { display:block; }
-    .horror-carving { display:none; }
-}
+
 @media (prefers-reduced-motion:reduce) {
     .chapter-two .wall-prop,.horror-field,.chapter-two[data-horror-effect] .horror-field { animation:none; }
     .wall-reveal,.horror-field,.wall-prop,.prop-slot i,.prop-push,.prop-dial,.horror-etch,.horror-reflection { transition:none; }
@@ -227,51 +215,27 @@
 .chapter-two .wall-prop:active { transform:none; }
 .chapter-two .wall-prop:enabled:hover { filter:none; }
 .chapter-two .wall-prop:focus-visible { outline:1px dashed #aa8064; outline-offset:2px; }
-@media (min-width:1150px) and (min-height:675px) {
-    .chapter-two .wall-prop { background:transparent; min-height:0; }
-    .chapter-two .wall-prop::before,.chapter-two .wall-prop::after { content:''; position:absolute; pointer-events:none; opacity:0; }
-    .chapter-two .wall-prop::before {
-        background-image:url('assets/chapter2/connected-wall-integrated.png');
-        background-size:100cqw 56.28cqw;
-        background-repeat:no-repeat;
-        transition:opacity .15s, transform .2s ease-out;
-    }
-    .prop-breaker::before { display:none; }
-    .prop-lamp::before { left:32%;top:0;width:42%;height:81%;background-position:-83.13cqw -2.57cqw; mask-image:radial-gradient(ellipse,#000 65%,transparent 100%); }
-    .prop-lamp[aria-pressed="true"]::before { opacity:1; transform:scaleY(-1); }
-    .prop-radio::before { left:18%;top:18%;width:62%;height:62%;border-radius:50%;background-position:-14.59cqw -4.19cqw; }
-    .prop-radio[data-position="1"]::before { opacity:1;transform:rotate(85deg); }
-    .prop-radio[data-position="2"]::before { opacity:1;transform:rotate(170deg); }
-    .prop-radio[data-position="3"]::before { opacity:1;transform:rotate(255deg); }
-    .prop-knock::after { inset:27% 18% 25% 35%;background:radial-gradient(ellipse,#e44d2d55 10%,#9b251728 45%,transparent 72%); }
-    .prop-call::after { inset:54% 18% 4% 16%;background:radial-gradient(ellipse,#ea5e3155,transparent 71%); }
-    .prop-memory::after { inset:17% 12% 23% 30%;background:radial-gradient(ellipse,#bddb9977,transparent 65%); }
-    .wall-prop[data-active="true"]::after,.wall-prop:active::after { opacity:1; }
-    .wall-prop:enabled:hover::after { opacity:.5; }
+.chapter-two .wall-prop { background:transparent; min-height:0; }
+.chapter-two .wall-prop::before,.chapter-two .wall-prop::after { content:''; position:absolute; pointer-events:none; opacity:0; }
+.chapter-two .wall-prop::before {
+    background-image:url('assets/chapter2/connected-wall-integrated.png');
+    background-size:100cqw 56.28cqw;
+    background-repeat:no-repeat;
+    transition:opacity .15s, transform .2s ease-out;
 }
-@media (max-width:1149px), (max-height:674px) {
-    .chapter-two .wall-prop {
-        position:relative;
-        inset:auto;
-        width:100%;
-        min-height:98px;
-        height:auto;
-        background-image:url('assets/chapter2/connected-wall-integrated.png');
-        background-size:1520% auto;
-        background-repeat:no-repeat;
-        mask-image:radial-gradient(ellipse,#000 65%,transparent 100%);
-    }
-    .chapter-two .wall-prop.prop-breaker { background-position:38.5% 69.7%; }
-    .chapter-two .wall-prop.prop-breaker[aria-pressed="true"] { background-image:url('assets/chapter2/connected-wall-breaker-down.png'); }
-    .chapter-two .wall-prop.prop-knock { background-position:61.4% 70.8%; }
-    .chapter-two .wall-prop.prop-radio { background-position:14.4% 6.2%; }
-    .chapter-two .wall-prop.prop-lamp { background-position:86.5% 5.4%; }
-    .chapter-two .wall-prop.prop-call { background-position:27.5% 5.7%; }
-    .chapter-two .wall-prop.prop-memory { background-position:73.5% 5.3%; }
-    .chapter-two .wall-prop[aria-pressed="true"],.chapter-two .wall-prop[data-active="true"] { filter:brightness(1.42) saturate(1.2); }
-    .chapter-two .wall-prop:active { filter:brightness(1.25); }
-    .chapter-two[data-phase="3"] .wall-horror::after { display:none; }
-}
+.prop-breaker::before { display:none; }
+.prop-lamp::before { left:32%;top:0;width:42%;height:81%;background-position:-83.13cqw -2.57cqw; mask-image:radial-gradient(ellipse,#000 65%,transparent 100%); }
+.prop-lamp[aria-pressed="true"]::before { opacity:1; transform:scaleY(-1); }
+.prop-radio::before { left:18%;top:18%;width:62%;height:62%;border-radius:50%;background-position:-14.59cqw -4.19cqw; }
+.prop-radio[data-position="1"]::before { opacity:1;transform:rotate(85deg); }
+.prop-radio[data-position="2"]::before { opacity:1;transform:rotate(170deg); }
+.prop-radio[data-position="3"]::before { opacity:1;transform:rotate(255deg); }
+.prop-knock::after { inset:27% 18% 25% 35%;background:radial-gradient(ellipse,#e44d2d55 10%,#9b251728 45%,transparent 72%); }
+.prop-call::after { inset:54% 18% 4% 16%;background:radial-gradient(ellipse,#ea5e3155,transparent 71%); }
+.prop-memory::after { inset:17% 12% 23% 30%;background:radial-gradient(ellipse,#bddb9977,transparent 65%); }
+.wall-prop[data-active="true"]::after,.wall-prop:active::after { opacity:1; }
+.wall-prop:enabled:hover::after { opacity:.5; }
+
 @media (prefers-reduced-motion:reduce) {
     .chapter-two .wall-prop::before { transition:none; }
     .wall-breaker-state { transition:none; }

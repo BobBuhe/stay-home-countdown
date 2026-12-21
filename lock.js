@@ -33,6 +33,12 @@
     let endingPhase = 'idle';
     let chapterPending = false;
     let chapterOpening = false;
+    let cueContext;
+    let cueBuffers;
+    let cueMode = 'idle';
+    let cueFinished = false;
+    let finaleGeneration = 0;
+    const cueVoices = new Set();
     const sounds = new Map();
     for (const name of ['cursor', 'cancel', 'confirm', 'error']) {
         const clips = Array.from({length: name === 'cursor' ? 3 : 1}, () => {
@@ -76,9 +82,87 @@
         }
     }
 
+    function armEndingAudio() {
+        const Context = window.AudioContext || window.webkitAudioContext;
+        if (!Context) return;
+        try {
+            if (!cueContext) {
+                cueContext = new Context();
+                document.dispatchEvent(new CustomEvent('chapter-audio-context', {detail: cueContext}));
+            }
+            if (cueContext.state !== 'running') cueContext.resume().catch(() => {});
+            if (!cueBuffers) {
+                const loadBuffer = async sound => {
+                    const response = await fetch(sound.src);
+                    if (!response.ok) throw new Error('Audio unavailable');
+                    const bytes = await response.arrayBuffer();
+                    return new Promise((resolve, reject) => cueContext.decodeAudioData(bytes, resolve, reject));
+                };
+                cueBuffers = Promise.all([loadBuffer(successSound), loadBuffer(endingSound)]).catch(() => null);
+            }
+        } catch { /* Older browsers use HTML audio. */ }
+    }
+
+    function stopCueVoices() {
+        for (const voice of cueVoices) {
+            voice.source.onended = null;
+            try { voice.source.stop(); } catch { /* Source may already have ended. */ }
+            voice.source.disconnect();
+            voice.gain.disconnect();
+        }
+        cueVoices.clear();
+    }
+
+    function scheduleCue(buffer, volume, start, duration, onended) {
+        const source = cueContext.createBufferSource();
+        const gain = cueContext.createGain();
+        source.buffer = buffer;
+        gain.gain.value = volume;
+        source.connect(gain).connect(cueContext.destination);
+        const voice = {source, gain};
+        cueVoices.add(voice);
+        source.onended = () => {
+            cueVoices.delete(voice);
+            source.disconnect();
+            gain.disconnect();
+            onended();
+        };
+        source.start(start, 0, duration);
+    }
+
+    async function startFinaleCues(generation) {
+        // Decode while the lock is open, but schedule only after a successful code.
+        const buffers = cueBuffers ? await cueBuffers : null;
+        if (generation !== finaleGeneration || cueMode !== 'loading' || !dialog.open || document.hidden) return;
+        if (!buffers || cueContext.state !== 'running') {
+            startMediaFinale();
+            return;
+        }
+        try {
+            const [success, ending] = buffers;
+            const start = cueContext.currentTime + 0.02;
+            const fadeTime = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.85;
+            const nextCue = start + Math.max(fadeTime, success.duration);
+            const endingDuration = chapterPending ? Math.min(chapterCueSeconds, ending.duration) : ending.duration;
+            cueMode = 'web';
+            scheduleCue(success, successSound.volume, start, success.duration, () => { endingPhase = 'ending'; });
+            scheduleCue(ending, endingSound.volume, nextCue, endingDuration, () => {
+                cueFinished = true;
+                if (chapterPending) advanceChapter();
+            });
+        } catch {
+            stopCueVoices();
+            startMediaFinale();
+        }
+    }
+
     function stopEnding() {
         clearTimeout(endingTimer);
         clearTimeout(chapterWaitTimer);
+        finaleGeneration += 1;
+        stopCueVoices();
+        cueMode = 'idle';
+        cueFinished = false;
         endingPhase = 'idle';
         chapterPending = false;
         chapterOpening = false;
@@ -111,7 +195,7 @@
     }
 
     function startEndingAudio() {
-        if (endingPhase !== 'ending' || document.hidden || !dialog.open || !unlocked) return;
+        if (cueMode !== 'media' || endingPhase !== 'ending' || document.hidden || !dialog.open || !unlocked) return;
         if (chapterPending && endingSound.currentTime >= chapterCueSeconds) {
             advanceChapter();
             return;
@@ -125,18 +209,14 @@
     }
 
     endingSound.addEventListener('timeupdate', () => {
-        if (chapterPending && endingSound.currentTime >= chapterCueSeconds) advanceChapter();
+        if (cueMode === 'media' && chapterPending && endingSound.currentTime >= chapterCueSeconds) advanceChapter();
     });
     endingSound.addEventListener('ended', () => {
-        if (chapterPending) advanceChapter();
+        if (cueMode === 'media' && chapterPending) advanceChapter();
     });
 
-    function playEnding(chapterToken) {
-        stopEnding();
-        stopSounds();
-        resetSound.pause();
-        chapterPending = stayHomeChapterTwo.prepare(chapterToken);
-        endingPhase = 'success';
+    function startMediaFinale() {
+        cueMode = 'media';
         if (!document.hidden) successSound.play().catch(() => {});
         const fadeTime = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 850;
         const cueTime = Number.isFinite(successSound.duration) ? successSound.duration * 1000 : 850;
@@ -145,6 +225,16 @@
             endingPhase = 'ending';
             startEndingAudio();
         }, delay);
+    }
+
+    function playEnding(chapterToken) {
+        stopEnding();
+        stopSounds();
+        resetSound.pause();
+        chapterPending = stayHomeChapterTwo.prepare(chapterToken);
+        endingPhase = 'success';
+        cueMode = 'loading';
+        startFinaleCues(finaleGeneration);
     }
 
     function play(name) {
@@ -258,6 +348,7 @@
 
     async function press(key) {
         if (unlocked || checking || Date.now() < blockedUntil) return;
+        armEndingAudio();
         connectionError = false;
         releaseButton();
         buttons.get(key === 'Backspace' ? 'Delete' : key).classList.add('pressed');
@@ -298,6 +389,7 @@
     }
 
     trigger.addEventListener('click', () => {
+        armEndingAudio();
         reset();
         dialog.showModal();
         play('confirm');
@@ -324,12 +416,19 @@
             stopSounds();
             successSound.pause();
             endingSound.pause();
+            if (cueMode === 'web' && cueContext.state === 'running') cueContext.suspend().catch(() => {});
             clearTimeout(chapterWaitTimer);
             resetSound.pause();
         } else {
             render();
-            if (endingPhase === 'ending') startEndingAudio();
-            else if (endingPhase === 'fade') finishChapterOpening();
+            if (endingPhase === 'fade') finishChapterOpening();
+            else if (cueMode === 'loading') {
+                if (cueContext && cueContext.state !== 'running') cueContext.resume().catch(() => {});
+                startFinaleCues(finaleGeneration);
+            } else if (cueMode === 'web') {
+                if (cueFinished && chapterPending) advanceChapter();
+                else if (cueContext.state !== 'running') cueContext.resume().catch(() => {});
+            } else if (endingPhase === 'ending') startEndingAudio();
         }
     });
     window.addEventListener('pagehide', () => {
