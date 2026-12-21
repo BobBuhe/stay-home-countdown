@@ -21,6 +21,12 @@
     const readout = dialog.querySelector('#lock-readout');
     const endingSound = document.querySelector('#ending-sound');
     endingSound.volume = 0.8;
+    const resetSound = new Audio('assets/lock/otto_unlock.mp3');
+    resetSound.preload = 'auto';
+    resetSound.volume = 0.8;
+    const successSound = new Audio('assets/lock/success.mp3');
+    successSound.preload = 'auto';
+    successSound.volume = 0.85;
     let endingTimer;
     const sounds = new Map();
     for (const name of ['cursor', 'cancel', 'confirm', 'error']) {
@@ -46,6 +52,9 @@
     try {
         blockedUntil = Number(sessionStorage.getItem(storageKey)) || 0;
     } catch { /* Local files may lack session storage. */ }
+    let previouslyBlocked = blockedUntil > Date.now();
+    let recovering = false;
+    let recoveryTimer;
     let resetTimer;
     let pressTimer;
 
@@ -62,13 +71,19 @@
 
     function stopEnding() {
         clearTimeout(endingTimer);
+        successSound.pause();
+        successSound.currentTime = 0;
         endingSound.pause();
         endingSound.currentTime = 0;
     }
 
     function playEnding() {
         stopEnding();
-        const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 850;
+        if (document.hidden) return;
+        successSound.play().catch(() => {});
+        const fadeTime = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 850;
+        const cueTime = Number.isFinite(successSound.duration) ? successSound.duration * 1000 : 850;
+        const delay = Math.max(fadeTime, cueTime);
         endingTimer = window.setTimeout(() => {
             if (dialog.open && unlocked && !document.hidden) endingSound.play().catch(() => {});
         }, delay);
@@ -84,9 +99,30 @@
         clip.play().catch(() => {});
     }
 
+    function beginRecovery() {
+        recovering = true;
+        clearTimeout(recoveryTimer);
+        if (!document.hidden) {
+            resetSound.currentTime = 0;
+            resetSound.play().catch(() => {});
+        }
+        recoveryTimer = window.setTimeout(() => {
+            recovering = false;
+            render();
+        }, 850);
+    }
+
     function render() {
         const blocked = Date.now() < blockedUntil;
-        dialog.dataset.state = unlocked ? 'open' : blocked ? 'error' : 'input';
+        if (!blocked && blockedUntil) {
+            blockedUntil = 0;
+            try { sessionStorage.removeItem(storageKey); } catch { /* Optional storage. */ }
+            if (previouslyBlocked) beginRecovery();
+        }
+        previouslyBlocked = blocked;
+        trigger.dataset.state = blocked ? 'error' : recovering ? 'reset' : 'input';
+        trigger.setAttribute('aria-label', blocked ? 'Кодовый замок, ошибка' : 'Кодовый замок');
+        dialog.dataset.state = unlocked ? 'open' : blocked ? 'error' : recovering ? 'reset' : 'input';
         status.textContent = unlocked ? 'Открыто' : blocked ? 'ERROR' : checking ? '...' : connectionError ? 'Нет связи' : 'Введите код';
         digits.replaceChildren(...Array.from(entry.padEnd(codeLength, '-'), createDigit));
         readout.textContent = unlocked ? 'Код принят' : entry.split('').join(' ');
@@ -219,7 +255,6 @@
     });
     dialog.addEventListener('close', () => {
         if (dialog.open) return;
-        clearTimeout(resetTimer);
         releaseButton();
         stopEnding();
         play('cancel');
@@ -228,11 +263,15 @@
         if (document.hidden) {
             stopSounds();
             stopEnding();
-        }
+            resetSound.pause();
+        } else render();
     });
     window.addEventListener('pagehide', () => {
         stopSounds();
         stopEnding();
+        resetSound.pause();
     });
+    window.addEventListener('pageshow', render);
+    render();
     trigger.hidden = false;
 })();

@@ -15,6 +15,7 @@
     width: min(84vw, clamp(204px, 34svh, 340px));
     aspect-ratio: 3 / 2;
     outline: none;
+    container-type: inline-size;
 }
 .lock-item {
     display: block;
@@ -33,6 +34,42 @@
     height: 1.6%;
     background: repeating-linear-gradient(to right,#ff7150 0 10%, transparent 10% 18%);
     filter: drop-shadow(0 0 2px red);
+}
+.lock-item::before {
+    content: "ERROR";
+    position: absolute;
+    inset: 14.5% 34.8% auto;
+    height: 15%;
+    display: grid;
+    place-items: center;
+    color: #ff6b50;
+    background: radial-gradient(ellipse, #b9251433, transparent 79%);
+    font: bold 5.3cqw/1 'Courier New', monospace;
+    letter-spacing: .07em;
+    text-shadow: 0 0 5px #ff371e, 0 0 12px #bd1007;
+    opacity: 0;
+    pointer-events: none;
+}
+.lock-trigger[data-state="error"] .lock-item::before {
+    opacity: 1;
+    animation: lock-error-pulse 1.8s ease-in-out infinite;
+}
+.lock-trigger[data-state="error"] .lock-item::after { opacity: 0; }
+.lock-trigger[data-state="reset"] .lock-item::before { animation: lock-error-clear .85s both; }
+.lock-trigger[data-state="reset"] .lock-item::after { animation: lock-dashes-return .85s both; }
+@keyframes lock-error-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .73; }
+}
+@keyframes lock-error-clear {
+    0% { opacity: 1; transform: scaleY(1); }
+    32% { opacity: .9; transform: scaleY(.38); }
+    65%, 100% { opacity: 0; transform: scaleY(.08); }
+}
+@keyframes lock-dashes-return {
+    0%, 45% { opacity: 0; }
+    72% { opacity: 1; filter: drop-shadow(0 0 7px #ff4d29); }
+    100% { opacity: 1; filter: drop-shadow(0 0 2px red); }
 }
 .lock-trigger:is(:hover, :focus-visible) .lock-item {
     transform: scale(1.06);
@@ -287,6 +324,14 @@ body:has(.lock[open]) { overflow: hidden; }
     text-shadow: 0 0 1cqw #f32, 0 0 4cqw #d41708;
 }
 .lock[data-state="error"] .lock-digits { display: none; }
+.lock[data-state="error"] #lock-status { animation: lock-error-pulse 1.8s ease-in-out infinite; }
+.lock[data-state="reset"] .lock-screen { animation: lock-screen-restart .85s both; }
+@keyframes lock-screen-restart {
+    0% { opacity: .18; filter: brightness(.3); }
+    35% { opacity: .55; filter: brightness(.65); }
+    66% { opacity: 1; filter: brightness(1.65); }
+    100% { opacity: 1; filter: brightness(1); }
+}
 .lock[data-state="open"] .lock-screen {
     filter: hue-rotate(124deg) brightness(1.4);
 }
@@ -401,5 +446,7 @@ body:has(.lock[open]) { overflow: hidden; }
     .lock-item, .sealed-sign img { transition: none; }
     .seal-broken img, .revealed-sign:not([hidden]), .lock-secret:not([hidden]),
     .secret-logo, .secret-congratulations, .secret-counter, .clue-character.typed, .reminder-digit,
+    .lock-trigger[data-state="error"] .lock-item::before, .lock-trigger[data-state="reset"] .lock-item::before,
+    .lock-trigger[data-state="reset"] .lock-item::after, .lock[data-state="error"] #lock-status, .lock[data-state="reset"] .lock-screen,
     .sealed-sign.returning .revealed-sign:not([hidden]) { animation: none; }
 }
