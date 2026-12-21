@@ -81,6 +81,8 @@
 
     function playEnding() {
         stopEnding();
+        stopSounds();
+        resetSound.pause();
         if (document.hidden) return;
         successSound.play().catch(() => {});
         const fadeTime = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 850;
