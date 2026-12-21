@@ -92,6 +92,7 @@
 .title img, .lock-item { -webkit-user-drag: none; }
 .timer { touch-action: manipulation; }
 .lock-anchor { display: flow-root; }
+.lock-anchor:has(.puzzle-lock-shadow:not([hidden])) { padding-bottom: 44px; }
 .puzzle-zone {
     position: absolute;
     z-index: 2;
@@ -124,7 +125,7 @@
 }
 .puzzle-lock-shadow {
     left: 50%;
-    bottom: -7px;
+    bottom: 0;
     width: min(29vw, 110px);
     height: 44px;
     transform: translateX(-50%);
