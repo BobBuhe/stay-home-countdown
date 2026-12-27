@@ -125,6 +125,17 @@ body {
     font-size: 13px;
 }
 
+.demo-return {
+    position: fixed;
+    top: max(10px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    z-index: 5;
+    padding: 14px 8px;
+    color: #ff8875;
+    font: bold 14px/16px Arial, sans-serif;
+    text-underline-offset: 4px;
+}
+
 @media (max-width: 360px) {
     .timer {
         gap: 12px;

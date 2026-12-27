@@ -18,8 +18,10 @@ const createDigit = (() => {
 })();
 
 (() => {
-    const deadline = Date.parse(document.getElementById('release-date').dateTime);
     const title = document.getElementById('timer-title');
+    const demo = document.querySelector('.demo-return');
+    const puzzles = new URLSearchParams(location.search).has('puzzles');
+    let interval;
     const elements = {
         days: document.getElementById('days'),
         hours: document.getElementById('hours'),
@@ -35,7 +37,7 @@ const createDigit = (() => {
     }
 
     function render() {
-        const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        const remaining = Math.max(0, Math.ceil((releaseDeadline - Date.now()) / 1000));
         const values = {
             days: Math.floor(remaining / 86400),
             hours: Math.floor(remaining / 3600) % 24,
@@ -50,13 +52,21 @@ const createDigit = (() => {
             }
         }
 
-        const status = remaining === 0 ? 'Отсчёт завершён' : 'До релиза';
-        if (title.textContent !== status) {
-            title.textContent = status;
+        if (remaining === 0) {
+            clearInterval(interval);
+            document.removeEventListener('visibilitychange', render);
+            // Let players finish an open puzzle without interrupting their input.
+            if (puzzles || document.querySelector('dialog[open], .chapter-unlocked')) {
+                title.textContent = 'Отсчёт завершён';
+                document.title = 'Стэй Хоум — загадки';
+                demo.hidden = false;
+            } else {
+                location.replace(demo.href + location.search + location.hash);
+            }
         }
     }
 
-    render();
-    window.setInterval(render, 250);
+    interval = window.setInterval(render, 250);
     document.addEventListener('visibilitychange', render);
+    render();
 })();

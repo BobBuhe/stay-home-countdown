@@ -4,28 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#000000">
-    <meta name="description" content="Обратный отсчёт до релиза игры Stay Home — 28 декабря 2026 года.">
-    <title>Stay Home — до релиза</title>
-    <!-- Yandex.Metrika counter -->
-    <script>
-        if (['xn--i1agfkfim6d.xn--p1ai', 'www.xn--i1agfkfim6d.xn--p1ai', 'bobbuhe.github.io'].includes(location.hostname)) {
-        (function(m,e,t,r,i,k,a){
-            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-            m[i].l=1*new Date();
-            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-        })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115226024', 'ym');
-
-        ym(115226024, 'init', {ssr:true, referrer:document.referrer, url:location.href, accurateTrackBounce:true});
-        }
-    </script>
-    <!-- /Yandex.Metrika counter -->
-    <link rel="stylesheet" href="styles.css">
+    <meta name="description" content="Стэй Хоум — загадки и отсчёт до демоверсии «Нутрь».">
+    <title>Стэй Хоум</title>
+    <script src="site.js?v=826"></script>
+    <link rel="stylesheet" href="styles.css?v=demo-1">
     <link rel="stylesheet" href="lock.css?v=seals-10">
     <link rel="stylesheet" href="chapter-two.css?v=act-two-wall-3">
     <link rel="stylesheet" href="wall-horror.css?v=act-two-wall-3">
     <link rel="stylesheet" href="wall-puzzles.css?v=act-two-wall-3">
-    <script defer src="countdown.js"></script>
+    <script defer src="countdown.js?v=demo-2"></script>
     <script defer src="puzzles.js?v=act-two-1"></script>
     <script defer src="chapter-two.js?v=act-two-1"></script>
     <script defer src="wall-horror.js?v=act-two-1"></script>
@@ -41,6 +28,7 @@
     <audio id="seal-reveal-sound" src="assets/lock/reveal.mp3" preload="auto"></audio>
     <audio id="ending-sound" src="assets/lock/ending.mp3" preload="auto"></audio>
     <button type="button" class="puzzle-restart" aria-label="Начать загадки заново" title="Начать загадки заново">↻</button>
+    <a class="demo-return" href="demo.html" hidden>← К демо</a>
     <noscript><div><img src="https://mc.yandex.ru/watch/115226024" style="position:absolute; left:-9999px;" alt=""></div></noscript>
     <main class="page">
         <section class="release" aria-labelledby="game-title">
@@ -76,8 +64,6 @@
                 </div>
                 <button type="button" class="puzzle-zone puzzle-gap" aria-label="Промежуток между часами и минутами" hidden></button>
             </div>
-
-            <time id="release-date" datetime="2026-12-28T20:00:00+04:00" hidden>28 декабря 2026 · 20:00</time>
 
             <div class="lock-anchor">
                 <button type="button" class="lock-trigger" aria-label="Кодовый замок" aria-haspopup="dialog" hidden>
