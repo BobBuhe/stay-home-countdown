@@ -148,13 +148,23 @@
     tracks.forEach(track => { track.volume = targetVolume(); });
     new MutationObserver(adjustVolume).observe(lock, {attributeFilter: ['open', 'data-state', 'data-chapter-music']});
     new MutationObserver(adjustVolume).observe(anchor, {attributeFilter: ['class']});
-    document.addEventListener('click', play);
-    document.addEventListener('keydown', play);
+    for (const event of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
+        document.addEventListener(event, play, {capture: true, passive: true});
+    }
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) pauseTracks();
         else adjustVolume();
     });
-    window.addEventListener('pagehide', pauseTracks);
+    window.addEventListener('pagehide', () => {
+        if (selectedTrack === firstMusic && firstMusic.currentTime > 0) {
+            try {
+                sessionStorage.setItem('nutr.site.resume', JSON.stringify({
+                    at: Date.now(), time: firstMusic.currentTime
+                }));
+            } catch {}
+        }
+        pauseTracks();
+    });
     window.addEventListener('pageshow', adjustVolume);
     adjustVolume();
 })();
