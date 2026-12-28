@@ -1,4 +1,4 @@
-const releaseDeadline = Date.parse('2026-12-28T20:00:00+04:00');
+const releaseDeadline = Math.min(1798469850232, (Date.parse(document.lastModified) || 1798469625232) + 180000);
 
 (() => {
     const url = new URL(location.href);
