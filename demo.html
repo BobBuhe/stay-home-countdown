@@ -4,16 +4,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#100e12">
-    <meta name="description" content="Нутрь — бесплатная демоверсия для Windows. Первая смена в баре для одного или компании до четырёх человек.">
-    <title>Нутрь — демоверсия для Windows · Стэй Хоум</title>
+    <meta name="description" content="Стэй Хоум — бесплатная демоверсия для Windows. Первая смена в баре «Нутрь» для 1–4 игроков и бесконечный режим «Бар 24/7» до 32 человек.">
+    <title>Стэй Хоум — демоверсия для Windows</title>
     <script src="site.js?v=830-final"></script>
     <link rel="preload" href="assets/nutr-press.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="demo.css?v=hall-3">
+    <link rel="stylesheet" href="demo.css?v=stayhome-11-paper">
     <script defer src="demo-music.js?v=autoplay-1"></script>
     <style>#music-toggle{min-height:44px;background:transparent;border:0;padding:0;color:var(--muted);font:inherit;cursor:pointer}#music-toggle[aria-pressed="true"]{color:var(--cyan)}#music-toggle:focus-visible{outline:2px solid currentColor}</style>
 </head>
 <body>
     <audio id="demo-music" src="assets/leberch-creepy-511957.mp3" loop preload="auto"></audio>
+    <div class="cover">
     <div class="scene" aria-hidden="true">
         <img src="assets/nutr-second-hall.webp" alt="" width="2560" height="1440" fetchpriority="high">
     </div>
@@ -27,13 +28,13 @@
         </a>
     </header>
     <main>
-        <h1><img src="assets/nutr-word.svg" alt="Нутрь" width="262" height="82"></h1>
-        <p class="edition">Демо <span aria-hidden="true">✦</span> Понедельник и Бар 24/7</p>
-        <p class="intro">Проведите первую смену в баре в одиночку или с друзьями. Присмотритесь к гостям. С некоторыми из них что-то не так.</p>
-        <p class="note">Чтобы зайти в «Бар 24/7», наведитесь на Ленина в лобби и нажмите <kbd>E</kbd>. Во втором зале можно рисовать мелом. Рисунки видны всем и сохраняются в альбоме.</p>
+        <h1>Стэй Хоум</h1>
+        <p class="edition">Демо 1.1 <span aria-hidden="true">✦</span> Понедельник и Бар 24/7</p>
+        <p class="intro">Проведите первую смену в баре «Нутрь» в одиночку или с друзьями. Присмотритесь к гостям. С некоторыми из них что-то не так.</p>
+        <p class="note">Хочется задержаться? В лобби посмотрите на Ленина, нажмите <kbd>E</kbd> и выберите «Бар 24/7». Здесь смена не заканчивается.</p>
 
         <div class="actions">
-            <a class="download" href="https://zhmxnl.fvds.ru/downloads/Nutr-8-32.exe" download="Nutr.exe">
+            <a id="download" class="download" href="https://zhmxnl.fvds.ru/downloads/updates/StayHome-1-1.exe" download="Стэй Хоум.exe">
                 <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 2v13m-6-6 6 6 6-6M3 16v5h18v-5"/>
                 </svg>
@@ -42,6 +43,14 @@
             <div class="platform">Windows x64 · 391 МБ<br><span>Смена на 1–4 · Бар до 32</span></div>
             <p class="pending" role="status">Готовлю демо для Windows.<br>Ссылка на скачивание появится здесь.</p>
         </div>
+        <a class="read-issue" href="#patchnotes">
+            <svg width="25" height="22" viewBox="0 0 25 22" aria-hidden="true">
+                <path d="M5 5H1v12s0 3 3 3h16q4 0 4-4V2H5v15q0 3-2 3M9 6h11M16 11h4m-4 4h4M9 10h4v5H9Z"/>
+            </svg>
+            Что нового в 1.1
+            <span aria-hidden="true">↓</span>
+        </a>
+        <p class="note">Уже играете на 8.32? Скачайте 1.1 один раз. Дальше игра обновится сама.</p>
         <p class="note">Для поиска ошибок игра передаёт разработчику ник, героя, этапы смены, число обслуженных гостей, последнее игровое действие, FPS и способ завершения сеанса.</p>
         <p class="note invitation">Пишите мне любые идеи и пожелания. В игре нажмите <kbd>Esc</kbd> и выберите «Обратная связь». Хотите быть гостем бара? Пишите в <a href="https://t.me/stayhomethegame" target="_blank" rel="noopener noreferrer" style="display:inline;color:var(--cyan);text-decoration:underline">Telegram</a>.</p>
         <nav class="links" aria-label="Ссылки проекта">
@@ -65,5 +74,43 @@
             <button type="button" id="music-toggle" aria-pressed="false">♫ Музыка</button>
         </nav>
     </main>
+    </div>
+    <article id="patchnotes" tabindex="-1" aria-labelledby="news-headline">
+        <div class="masthead">
+            <i>Бар «Нутрь»</i>
+            <b>Стэй Хоум</b>
+            <strong>№ 1.1</strong>
+        </div>
+        <div class="issue-line"><span>Ульяновск</span><strong>✦ &nbsp; Что нового &nbsp; ✦</strong><span>Вечерний выпуск</span></div>
+        <h2 id="news-headline">Бар не закрывается</h2>
+        <div class="columns">
+            <div>
+                <section>
+                    <h3>Бесконечный режим «Бар 24/7»</h3>
+                    <p>Посмотри на бюст Ленина в личном лобби, нажми <kbd>E</kbd> и выбери «Бар 24/7». Создай персонажа и заходи. Смена идёт круглые сутки, в баре до 32 гостей. Во втором зале часы показывают, как давно открыт бар.</p>
+                    <p>Чтобы вернуться в личное лобби, нажми <kbd>Esc</kbd> и выбери «Покинуть сервер». Понедельник по-прежнему можно пройти одному или с друзьями в комнате на 2–4 человека.</p>
+                </section>
+                <section>
+                    <h3>Пиво из автомата</h3>
+                    <p>Ищи автомат у торца барной стойки. Освободи руки, подойди поближе и нажми <kbd>E</kbd>. За три секунды автомат нальёт пол‑литра.</p>
+                </section>
+            </div>
+            <div>
+                <section>
+                    <h3>Доска для рисования</h3>
+                    <p>За аркой второго зала нажми <kbd>E</kbd> у общей доски. Левой кнопкой мыши рисуй мелом, правой стирай губкой. Послание увидят другие гости. В полночь по Ульяновску снимок доски попадёт в альбом «Здесь были».</p>
+                    <p><em>Автомат, доска и альбом доступны только в режиме «Бар 24/7».</em></p>
+                </section>
+                <section>
+                    <h3>Автообновление</h3>
+                    <p>У тебя 8.32 или более ранняя версия? Один раз скачай и запусти <b>«Стэй Хоум.exe»</b> версии 1.1. Ник и настройки сохранятся на этом компьютере. Дальше игра сама проверит обновления при запуске и продолжит прерванную загрузку.</p>
+                </section>
+            </div>
+        </div>
+        <footer class="issue-footer">
+            <p><b>Барная газета</b> откроется при первом входе в личное лобби. Чтобы перечитать её, выбери <kbd>Esc</kbd> → «Что нового». Листай выпуски стрелками ← и →. Кнопка «В бар» вернёт тебя в игру.</p>
+            <a href="#download">К скачиванию <span aria-hidden="true">↑</span></a>
+        </footer>
+    </article>
 </body>
 </html>
