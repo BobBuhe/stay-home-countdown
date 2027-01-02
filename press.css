@@ -1,0 +1,46 @@
+/* Общая типографика сайта и тёплая палитра бара */
+@font-face {
+  font-family: "Nutr Press";
+  src: url("assets/nutr-press.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --ink: #100e10;
+  --text: #fff0da;
+  --gold: #ffb539;
+  --mint: #84e7c9;
+  --muted: #d3c4b1;
+  --rule: #ffb5394d;
+  --heading: "Nutr Press", "Segoe UI", Arial, sans-serif;
+  --title: #ffedcd;
+  --imprint: 1px 2px #8b381f;
+  --ui: "Segoe UI", Arial, sans-serif;
+  --brass: linear-gradient(173deg,#ffc859,#ffb539 70%,#f1a82d);
+  --glass: linear-gradient(125deg,#2c2623db,#141214e6);
+  color: var(--text);
+  background: var(--ink);
+  font: 400 16px/1.5 var(--ui);
+}
+:where(a,button,input,summary):focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 6px var(--ink);
+}
+kbd {
+  display: inline-grid;
+  place-items: center;
+  font: 600 .88em/1 var(--ui);
+  color: var(--text);
+  padding: .24em .44em .29em;
+  min-width: 1.68em;
+  border: 1px solid #dcbf99a8;
+  background: #2b2626;
+  border-radius: 3px;
+  vertical-align: .085em;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior: auto!important; transition: none!important }
+}

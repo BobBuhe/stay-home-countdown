@@ -1,0 +1,17 @@
+/* Сохраняем геометрию скрытых зон и нумерацию приборов. */
+:root { background:var(--ink); font-family:var(--ui); color:var(--text) }
+body:not(:has(.chapter-unlocked)) {
+  background:radial-gradient(ellipse at 50% 32%,#45241588,transparent 58%),
+    linear-gradient(#140f0de6,#130e0dec),url("assets/nutr-second-hall.webp") 70% center/cover fixed;
+}
+.page:not(:has(.chapter-unlocked)) { padding-top:max(60px,6svh) }
+.demo-return { font:400 20px/1.2 var(--heading); letter-spacing:.04em; text-transform:uppercase; color:var(--text); text-decoration:none; padding:14px 16px }
+.puzzle-restart { color:var(--gold); font-family:var(--ui) }
+.demo-return:hover,.puzzle-restart:hover { color:var(--gold) }
+.puzzle-restart:active,.horror-etch-memory,.horror-etch-pipe { transform:none }
+.label { color:var(--text); font:400 clamp(14px,1.75vw,23px)/1.1 var(--heading); letter-spacing:.04em; text-transform:uppercase }
+.lock-clue,.secret-counter,.device-inscription { font-family:var(--ui); font-weight:400; color:var(--text) }
+#lock-status,.lock-keys button,.chapter-device .hardware-key { font-family:var(--heading);font-weight:400;text-transform:uppercase }
+.chapter-device h2,.secret-congratulations,.revealed-digit { font-family:var(--heading);font-weight:400;letter-spacing:.035em;text-transform:uppercase }
+.segment.is-on { background-image:radial-gradient(circle closest-side,#fff2ce 0 25%,#ffb539 38% 67%,transparent 85%); filter:drop-shadow(0 0 3px #ab713b) }
+.segment { background-image:radial-gradient(circle closest-side,#513221 42%,#321d12 58%,transparent 75%) }

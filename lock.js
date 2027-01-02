@@ -271,7 +271,7 @@
         trigger.dataset.state = trigger.disabled ? 'open' : blocked ? 'error' : recovering ? 'reset' : 'input';
         trigger.setAttribute('aria-label', trigger.disabled ? 'Кодовый замок, открыто' : blocked ? 'Кодовый замок, ошибка' : 'Кодовый замок');
         dialog.dataset.state = unlocked ? 'open' : blocked ? 'error' : recovering ? 'reset' : 'input';
-        status.textContent = unlocked ? 'Открыто' : blocked ? 'ERROR' : checking ? '...' : connectionError ? 'Нет связи' : 'Введите код';
+        status.textContent = unlocked ? 'Открыто' : blocked ? 'Ошибка' : checking ? '...' : connectionError ? 'Нет связи' : 'Введи код';
         digits.replaceChildren(...Array.from(entry.padEnd(codeLength, '-'), createDigit));
         readout.textContent = unlocked ? 'Код принят' : entry.split('').join(' ');
         for (const button of buttons.values()) button.disabled = blocked || unlocked || checking;
@@ -371,7 +371,7 @@
                 try {
                     const result = await submitAttempt(entry);
                     if (result.success) {
-                        counter.textContent = `Разгадали: ${result.solvers}`;
+                        counter.textContent = `Разгадали · ${result.solvers}`;
                         unlocked = true;
                         if (dialog.open) {
                             playEnding(result.chapterToken);
